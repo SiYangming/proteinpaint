@@ -338,6 +338,20 @@
       ]
     },
     {
+      "type": "dsButton",
+      "name": "RiceVarMap",
+      "section": "datasetButtons",
+      "sandboxJson": "ricevarmapBtn",
+      "searchterms": [
+        "ricevarmap",
+        "rice",
+        "oryza sativa",
+        "variant",
+        "mds3",
+        "OsIRGSP1058"
+      ]
+    },
+    {
       "type": "card",
       "name": "Scatter Plot",
       "hidden": true,

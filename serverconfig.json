@@ -34,7 +34,12 @@
       "name": "OsIRGSP1058",
       "species": "rice",
       "file": "../tp/dataset/OsIRGSP1058.js",
-      "datasets": [],
+      "datasets": [
+        {
+          "name": "RiceVarMap",
+          "jsfile": "./server/dataset/ricevarmap.OsIRGSP1058.js"
+        }
+      ],
       "updateAttr": [
         ["defaultcoord", {"chr": "chr1", "start": 1, "stop": 150000}]
       ]

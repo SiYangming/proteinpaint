@@ -556,3 +556,36 @@ npm run lint
 - **Range 保护**：带 `Range: bytes=0-99` 请求返回 `206 Partial Content`、`Content-Range: bytes 0-99/1141047`、`Content-Length: 100`，无 `Content-Encoding`。
 - **API 压缩**：`/genomes` 返回 `Content-Encoding: gzip` 且 JSON 正常。
 - **功能回归**：`./healthcheck.sh` 通过；`/?genome=hg38&gene=TP53&mds3=ClinVar`、`/?appcard=Allelic%20imbalance` 均正常渲染；完整首页点击流程（ClinVar → 搜 TP53 → 选结果 → Run Result from URL）通过，无 `invalid dsname`、无新 console error（仅既有 favicon.ico 404）。
+
+---
+
+## 13. RiceVarMap 水稻数据集（2026-12-19）
+
+为让水稻 `OsIRGSP1058` 具备类似 ClinVar 的变异浏览能力，将水稻数据集命名为 **RiceVarMap**，数据取自 65 服务器 `/data1/users/siyangming/PlantOmicsBrowser/rice4k/`。
+
+### 13.1 数据来源与子集
+
+- 源文件：`rice4k_geno_add_del_fixed.vcf.gz`（4000 份水稻材料的 rice4k SNP/Indel 基因型 VCF，原文件约 14GB）。
+- 取子集：`chr01` 前 4000 条 + `chr02` 前 3000 条记录，输出为 sites-only VCF（去掉 4000 个样本的 GT 列），共 **6,984 条变异**；覆盖 `chr1:1151-134137`、`chr2:450-126760`，与 `OsIRGSP1058` 基因组 `chr1-chr12` 命名对齐。
+- 字段：
+  - `RiceVarMap_AF`：按 rice4k 4000 份材料的非参考等位基因计数估算的稀有等位基因频率；
+  - `RVM_CLASS`：由 AF 派生的类别 `Common`（≥5%）、`Low_frequency`（1%-5%）、`Rare`（<1%）。原始表中符号型 ALT（如 `DEL`）已过滤，仅保留可解析的碱基等位基因。
+- 存放位置：
+  - `/Users/siyangming/Desktop/genomics-data/tp/OsIRGSP1058/ricevarmap.OsIRGSP1058.bcf.gz`
+  - `/Users/siyangming/Desktop/genomics-data/tp/OsIRGSP1058/ricevarmap.OsIRGSP1058.bcf.gz.csi`
+  - 通过硬链接同步到运行目录 `proteinpaintbrowser/tp-local/OsIRGSP1058/`（与 `hg19/hg38` 的 tp-local 布局一致）。
+
+### 13.2 配置与入口
+
+- 新增 MDS3 数据集配置：`server/dataset/ricevarmap.OsIRGSP1058.js`（同时保留 `.ts` 源文件）。
+- `serverconfig.json` 的 `OsIRGSP1058.datasets` 注册：
+  `{ "name": "RiceVarMap", "jsfile": "./server/dataset/ricevarmap.OsIRGSP1058.js" }`
+- 新增首页数据集按钮卡片：`front/public/cards/ricevarmapBtn.json`，并在 `front/public/cards/index.json` 的 `datasetButtons` 中加入 `RiceVarMap` 入口（`dsURLparam: mds3=RiceVarMap`，`availableGenomes: ["OsIRGSP1058"]`）。
+- 由于数据集 js 为运行时动态加载，无需重新打包 client/server；修改 `serverconfig.json` 后重启服务即可。`.js` 为生成物且在 `.gitignore` 中，已同时提交 `.ts` 源文件。
+
+### 13.3 验证结果
+
+- 启动日志：`setFile: snvindel.byrange .../tp-local/OsIRGSP1058/ricevarmap.OsIRGSP1058.bcf.gz`；数据集列表包含 `OsIRGSP1058/RiceVarMap`。
+- API：`POST /termdb/mds3`（`dslabel=RiceVarMap`, `chr1:1-150000`）返回 2000 个 skewer 变异（服务端上限），`mclass2variantcount` 正常。
+- 浏览器：`/?genome=OsIRGSP1058&gene=RPS5&mds3=RiceVarMap` 渲染 15 个变异，legend 显示 `Allele frequency class: 8 Common / 5 Low frequency / 2 Rare`；首页 `RiceVarMap` 按钮 → 搜索 `RPS5` → 结果与 `Run Result from URL` 均正常，无新 console error（仅既有 favicon 404）。
+- 未验证项：`chr3-chr12` 暂无变异数据（当前仅取 chr1-chr2 子集）；后续可按相同方式扩展完整子集或接入 RiceVarMap 全量 VCF。
