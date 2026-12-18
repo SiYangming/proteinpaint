@@ -33,6 +33,21 @@ export function setAppMiddlewares(app, genomes, doneLoading, routes, hasServerWi
 		app.use(basicAuth({ users: serverconfig.users, challenge: true }))
 	}
 
+	// Registered before static so JS/CSS assets are compressed too; routes that
+	// stream pre-compressed or byte-range data must be left untouched.
+	app.use(
+		compression({
+			filter: (req, res) => {
+				// some routes use stream.pipeline(..., gzip), so need to avoid recompressing here
+				if (req.path === '/termdb/matrix') return false
+				// byte-range responses (static range requests, BAM/VCF slices) must keep exact offsets
+				if (req.headers.range) return false
+				// Fallback to standard filter function
+				return compression.filter(req, res)
+			}
+		})
+	)
+
 	// Serve the client bundle from this container's own CWD/bin, but ONLY when it carries the marker that
 	// proteinpaint-front's init writes after generating the bundle (see front/init.js). Gating on the
 	// marker — not merely the dir existing — means launching this server package from a consumer project
@@ -51,17 +66,6 @@ export function setAppMiddlewares(app, genomes, doneLoading, routes, hasServerWi
 	// after the public static, so that a file in public/ takes priority over its proteinpaint-front package copy
 	if (serverconfig.frontPublicDir) app.use(getFrontPublicFallback(serverconfig.frontPublicDir))
 	const testDataCacheDir = maySetTestDataCacheDir(doneLoading)
-
-	app.use(
-		compression({
-			filter: (req, res) => {
-				// some routes use stream.pipeline(..., gzip), so need to avoid recompressing here
-				if (req.path === '/termdb/matrix') return false
-				// Fallback to standard filter function
-				return compression.filter(req, res)
-			}
-		})
-	)
 
 	app.use((req, res, next) => {
 		// every client-side POST caller (dofetch*() or a direct fetch(new Request(...))) sets

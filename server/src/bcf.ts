@@ -260,7 +260,7 @@ async function scanChunk(
 	const endVoffset = toNumber(maxv)
 	let pos = minv.blockPosition
 	// the decompressed bytes that are not yet decoded, which start at the virtual offset carryVoffset
-	let carry = Buffer.alloc(0)
+	let carry: Buffer = Buffer.alloc(0)
 	let carryVoffset = toNumber(minv)
 	let skip = minv.dataPosition
 	// a block that has a record of the chunk, which the block at maxv has only if the chunk ends after its start

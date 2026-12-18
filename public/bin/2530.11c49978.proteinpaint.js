@@ -1,2 +1,0 @@
-"use strict";(self.ppJsonp=self.ppJsonp||[]).push([[2530],{2530(s,a,l){l.r(a),l.d(a,{SearchHandler:()=>c}),l(980);var c=class{init(s){this.callback=s.callback}}}}]);
-//# sourceMappingURL=2530.11c49978.proteinpaint.js.map

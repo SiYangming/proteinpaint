@@ -1,0 +1,2 @@
+"use strict";(Array.isArray(self.ppJsonp)?self.ppJsonp:self.ppJsonp=[]).push([[1810],{1810(e,l,t){t.r(l),t.d(l,{handler:()=>n}),t(980);var n={type:"cohort",term_name_gen:function(e){return"COHORT"},get_pill_label:function(e){if(e.values.length!=1)throw"cohort tvs should only have a single value";return{txt:e.values[0].label}},fillMenu:async function(e,l,t){let n=structuredClone(t);n.values=[{key:t.term.id,label:t.term.name}],e.dom.tip.hide(),e.opts.callback(n)}}}}]);
+//# sourceMappingURL=1810.c6cf95e9.proteinpaint.js.map

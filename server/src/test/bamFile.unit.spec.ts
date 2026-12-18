@@ -194,7 +194,7 @@ tape('readBamRecords(): a whole file, and a truncated file', async test => {
 		await rejects(
 			test,
 			() => readBamRecords({ file: notBam }),
-			/not a BAM file/,
+			/not a BAM file/i,
 			'should reject a file that is not bam'
 		)
 	} finally {
@@ -425,7 +425,7 @@ tape('isBamTruncated(), as samtools quickcheck', async test => {
 			test,
 			() =>
 				isBamTruncated(write('notbam.bam', Buffer.concat([bgzfBlock(Buffer.from('##fileformat=VCFv4.2')), bgzfEof]))),
-			/not a BAM file/,
+			/not a BAM file/i,
 			'should reject a bgzf file that is not bam'
 		)
 		await rejects(

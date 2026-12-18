@@ -4,7 +4,7 @@ import type { GeneArgumentEntry } from '#types'
 import { addButton } from './addButton.ts'
 import { make_one_checkbox } from '../checkbox.js'
 import { makeRadiosWithContentDivs } from './radioWithContent.ts'
-import { debounce } from 'debounce'
+import debounce from 'debounce'
 import type { ClientGenome } from '../../types/clientGenome'
 
 type GenesMenuArgs = {

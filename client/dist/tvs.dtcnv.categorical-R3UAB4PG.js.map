@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["../filter/tvs.dtcnv.categorical.js"],
-  "sourcesContent": ["import { handler as _handler } from './tvs.dt.js'\n\n/*\nTVS handler for dtcnv term (categorical cnv data)\n*/\n\nexport const handler = Object.assign({}, _handler, { type: 'dtcnv' })\n"],
-  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;AAMO,IAAMA,WAAU,OAAO,OAAO,CAAC,GAAG,SAAU,EAAE,MAAM,QAAQ,CAAC;",
-  "names": ["handler"]
-}

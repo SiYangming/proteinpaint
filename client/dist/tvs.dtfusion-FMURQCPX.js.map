@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../filter/tvs.dtfusion.js"],
+  "sourcesContent": ["import { handler as _handler } from './tvs.dt.js'\n\n/*\nTVS handler for dtfusion term\n*/\n\nexport const handler = Object.assign({}, _handler, { type: 'dtfusion' })\n"],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;AAMO,IAAMA,WAAU,OAAO,OAAO,CAAC,GAAG,SAAU,EAAE,MAAM,WAAW,CAAC;",
+  "names": ["handler"]
+}

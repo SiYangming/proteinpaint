@@ -512,8 +512,8 @@ function initServer() {
 	app.use(bodyParser.json({ limit: '5mb' }))
 	app.use(bodyParser.text({ limit: '5mb' }))
 	app.use(bodyParser.urlencoded({ extended: true }))
-	app.get('*', routeHandler)
-	app.post('*', routeHandler)
+	app.get('/{*splat}', routeHandler)
+	app.post('/{*splat}', routeHandler)
 
 	const cachedir = path.join(__dirname, 'testrunData')
 

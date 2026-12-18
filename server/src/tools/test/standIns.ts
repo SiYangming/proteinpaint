@@ -18,7 +18,8 @@ export class StandIns {
 	add(name: string, script = '') {
 		const bin = path.join(this.dir, name)
 		// each argument is followed by \037, which an argument cannot have, since the tools module rejects control characters
-		const log = `{ for a in "$@"; do printf '%s\\037' "$a"; done; printf '\\n'; } >> "$0.log"`
+		// assemble each line before one write, so concurrent stand-in processes cannot interleave their argv fields
+		const log = `if [ "$#" -eq 0 ]; then printf '\\n' >> "$0.log"; else line=$(printf '%s\\037' "$@"); printf '%s\\n' "$line" >> "$0.log"; fi`
 		fs.writeFileSync(bin, `#!/bin/sh\n${log}\n${script}\n`, { mode: 0o755 })
 		return bin
 	}

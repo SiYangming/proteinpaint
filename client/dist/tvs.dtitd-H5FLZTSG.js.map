@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../filter/tvs.dtitd.js"],
+  "sourcesContent": ["import { handler as _handler } from './tvs.dt.js'\n\n/*\nTVS handler for dtitd term\n*/\n\nexport const handler = Object.assign({}, _handler, { type: 'dtitd' })\n"],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;AAMO,IAAMA,WAAU,OAAO,OAAO,CAAC,GAAG,SAAU,EAAE,MAAM,QAAQ,CAAC;",
+  "names": ["handler"]
+}

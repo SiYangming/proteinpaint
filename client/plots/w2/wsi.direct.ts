@@ -193,6 +193,7 @@ export async function init(
 		const source = makeSource(plane) // start on the default (middle) plane
 		const grid = source.getTileGrid()! // the z/x/y grid OL computed from [w, h]
 		const extent = grid.getExtent() // slide bounds in map coordinates
+		if (!extent) throw new Error('failed to derive slide extent from slide dimensions')
 
 		loading.remove() // meta arrived; the map replaces the placeholder
 

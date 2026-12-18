@@ -19,7 +19,7 @@ import {
 	customkey_vcf
 } from './block.mds.svcnv.samplematrix'
 import { getsjcharts } from './getsjcharts'
-import { debounce } from 'debounce'
+import debounce from 'debounce'
 
 /*
 

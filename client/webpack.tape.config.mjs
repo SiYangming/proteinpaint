@@ -15,6 +15,11 @@ export default {
 	mode: 'development',
 	devtool: 'source-map',
 	target: 'web',
+	cache: {
+		type: 'filesystem',
+		cacheDirectory: path.resolve(__dirname, '../node_modules/.cache/webpack-tape'),
+		buildDependencies: { config: [import.meta.filename] }
+	},
 
 	entry: path.join(__dirname, './test/tape.js'),
 

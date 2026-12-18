@@ -95,9 +95,14 @@
                 "parseurl": true,
                 "nobox": 1,
                 "noheader": 1,
-                "genome": "hg19",
+                "genome": "hg38",
                 "gene": "TP53",
-                "dataset": "CIViC",
+                "tracks": [
+                    {
+                        "type": "mds3",
+                        "dslabel": "ClinVar"
+                    }
+                ],
                 "mclassOverride": {
                     "className": "My Mutation Classes",
                     "classes": {

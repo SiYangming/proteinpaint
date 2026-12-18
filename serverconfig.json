@@ -5,83 +5,43 @@
     {
       "name": "hg38",
       "species": "human",
-      "file": "./genome/hg38.js",
-      "datasets": [],
-      "nosnp": true,
-      "nohicenzyme": true,
-      "nohicdomain": true,
+      "file": "../tp/dataset/hg38.js",
+      "datasets": [
+        {
+          "name": "ClinVar",
+          "jsfile": "./server/dataset/clinvar.hg38.js"
+        }
+      ],
       "updateAttr": [
-        ["defaultcoord", {"chr": "chr17", "start": 7600000, "stop": 7750000, "gene": "TP53"}],
-        ["majorchr", "chr17\t83257441"],
-        ["minorchr", ""],
-        ["tracks", [
-          {
-            "__isgene": true,
-            "translatecoding": true,
-            "file": "anno/refGene.hg38.gz",
-            "type": "bedj",
-            "name": "RefGene",
-            "stackheight": 16,
-            "stackspace": 1,
-            "vpad": 4,
-            "color": "#1D591D"
-          }
-        ]],
-        ["proteindomain", null],
-        ["repeatmasker", null],
-        ["fimo_motif", null],
-        ["termdbs", null]
+        ["defaultcoord", {"chr": "chr17", "start": 7600000, "stop": 7750000, "gene": "TP53"}]
       ]
     },
     {
       "name": "hg19",
       "species": "human",
-      "file": "./genome/hg19.js",
-      "datasets": [],
-      "nosnp": true,
-      "nohicenzyme": true,
-      "nohicdomain": true,
+      "file": "../tp/dataset/hg19.js",
+      "datasets": [
+        {
+          "name": "ClinVar",
+          "jsfile": "./server/dataset/clinvar.hg19.js"
+        }
+      ],
       "updateAttr": [
-        ["defaultcoord", {"chr": "chr17", "start": 7540000, "stop": 7690000, "gene": "TP53"}],
-        ["majorchr", "chr17\t81195210"],
-        ["minorchr", ""],
-        ["tracks", [
-          {
-            "__isgene": true,
-            "translatecoding": true,
-            "file": "anno/refGene.hg19.gz",
-            "type": "bedj",
-            "name": "RefGene",
-            "stackheight": 16,
-            "stackspace": 1,
-            "vpad": 4,
-            "color": "#1D591D"
-          }
-        ]],
-        ["proteindomain", null],
-        ["repeatmasker", null],
-        ["fimo_motif", null]
+        ["defaultcoord", {"chr": "chr17", "start": 7540000, "stop": 7690000, "gene": "TP53"}]
       ]
     },
     {
       "name": "OsIRGSP1058",
       "species": "rice",
-      "file": "./genome/OsIRGSP1058.js",
+      "file": "../tp/dataset/OsIRGSP1058.js",
       "datasets": [],
-      "nosnp": true,
-      "nohicenzyme": true,
-      "nohicdomain": true,
       "updateAttr": [
-        ["defaultcoord", {"chr": "chr1", "start": 1, "stop": 150000}],
-        ["majorchr", "chr1\t43270923"],
-        ["minorchr", ""],
-        ["proteindomain", null],
-        ["fimo_motif", null],
-        ["termdbs", null]
+        ["defaultcoord", {"chr": "chr1", "start": 1, "stop": 150000}]
       ]
     }
   ],
-  "tpmasterdir": "data/tp",
+  "tpmasterdir": "tp-local",
+  "whiteListPaths": ["proteinpaint_demo"],
   "cachedir": "cache",
   "URL": "http://localhost:3456",
   "port": 3456,
@@ -90,6 +50,6 @@
   "allowedEmbedders": ["*"],
   "ssl": false,
   "features": {
-    "disableFileCache": true
+    "disableFileCache": false
   }
 }

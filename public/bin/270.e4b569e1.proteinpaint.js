@@ -1,1 +1,0 @@
-"use strict";(self.ppJsonp=self.ppJsonp||[]).push([[270],{270(e,s,p){p.r(s),p.d(s,{getDtTermValues:()=>r.DcJ,getSelfBreakpointGene:()=>r.Zxe,getTvsByOrigin:()=>r.z9f,getTvsOrigins:()=>r.J2H,handler:()=>r.D6T});var r=p(8612);p(3415),p(3735),p(9608),p(1549),p(3671),p(8942),p(163),p(911),p(5287),p(7136),p(5046),p(679),p(5741),p(7201),p(1391),p(980)}}]);

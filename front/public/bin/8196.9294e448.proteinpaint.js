@@ -1,1 +1,0 @@
-"use strict";(self.ppJsonp=self.ppJsonp||[]).push([[8196],{8196(e,s,p){p.r(s),p.d(s,{fillTW:()=>t.bV,getHandler:()=>t.Bu,makeSnpSelect:()=>t.w,mayRestrictAncestry:()=>t.T0});var t=p(9805);p(8612),p(3415),p(3735),p(9608),p(1549),p(3671),p(8942),p(163),p(911),p(5287),p(7136),p(5046),p(679),p(5741),p(7201),p(1391),p(980)}}]);

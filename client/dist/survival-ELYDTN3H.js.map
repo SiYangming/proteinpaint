@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["../termsetting/handlers/survival.ts"],
-  "sourcesContent": ["import { getPillNameDefault } from '#termsetting'\nimport type { TermWrapper, VocabApi, TermSettingInstance, PillData } from '#types'\n//import { getHandler as getHandlerNumericToggle } from './numeric.toggle'\n\n// TODO: create a dedicated handler, do not sneak into numeric term\nexport function getHandler(self: TermSettingInstance) {\n\treturn {\n\t\tasync showEditMenu(div: any) {\n\t\t\tif (!div) return\n\t\t\t// survival uses the showEditMenu method from numeric.toggle\n\t\t\t// const NumericToggleHandler = await getHandlerNumericToggle(self)\n\t\t\t// await NumericToggleHandler.showEditMenu(div)\n\t\t},\n\t\tgetPillStatus() {\n\t\t\t//ignore\n\t\t},\n\t\tgetPillName(d: PillData) {\n\t\t\treturn getPillNameDefault(self, d)\n\t\t}\n\t}\n}\n\nexport function fillTW(tw: TermWrapper, vocabApi: VocabApi) {\n\tif (tw) {\n\t\t//ignore: statement to prevent eslint warning\n\t}\n\tif (vocabApi) {\n\t\t//ignore: statement to prevent eslint warning\n\t}\n\t//ignore\n}\n"],
-  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;AAKO,SAAS,WAAW,MAA2B;AACrD,SAAO;AAAA,IACN,MAAM,aAAa,KAAU;AAC5B,UAAI,CAAC,IAAK;AAAA,IAIX;AAAA,IACA,gBAAgB;AAAA,IAEhB;AAAA,IACA,YAAY,GAAa;AACxB,aAAO,mBAAmB,MAAM,CAAC;AAAA,IAClC;AAAA,EACD;AACD;AAEO,SAAS,OAAO,IAAiB,UAAoB;AAC3D,MAAI,IAAI;AAAA,EAER;AACA,MAAI,UAAU;AAAA,EAEd;AAED;",
-  "names": []
-}

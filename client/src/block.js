@@ -2,7 +2,7 @@ import { scaleLinear } from 'd3-scale'
 import { select as d3select, selectAll as d3selectAll, pointer } from 'd3-selection'
 import { format as d3format } from 'd3-format'
 import { axisTop, axisLeft } from 'd3-axis'
-import { debounce } from 'debounce'
+import debounce from 'debounce'
 import * as client from './client'
 import {
 	axisstyle,

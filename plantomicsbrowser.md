@@ -1,0 +1,558 @@
+# PlantOmicsBrowser 全量数据切换与依赖升级调研报告
+
+- 实施目录：`/Users/siyangming/Desktop/genomics-data/proteinpaintbrowser`
+- 数据目录（只读引用）：`/Users/siyangming/Desktop/genomics-data/tp`
+- 计划依据：`/Users/siyangming/Desktop/PlantOmicsBrowser/.trae/documents/plantomicsbrowser-full-tp-upgrade-plan.md`
+- 完成日期：2026-12-18
+- 运行版本：`@sjcrh/proteinpaint@2.235.0`，Node `v24.24.0`，npm `11.21.3`
+
+---
+
+## 1. 调研范围与原项目结构
+
+### 1.1 调研范围
+
+1. 本地运行数据源：原裁剪版 `data/tp`（约 1.3M、18 个文件，仅 minimal genome/refGene/genes db）切换为 `../tp` 全量数据（约 7.9G，主目录 `anno`、`dataset`、`files`、`genomes`、`hg19`、`hg38`、`tools`、`utils`，maxdepth 3 约 158 个文件）。
+2. 代码与依赖：全 workspace 的 JavaScript/TypeScript 源码、构建链路（client esbuild、front webpack、server esbuild）、测试与 lint 工具、服务启动脚本。
+3. 优化目标：运行速度和效率、可移植性、可开发性、最新技术采用；约束是**现有功能不缺失**、内部 `@sjcrh/*` 固定版本不升级、开发与 Shell 操作仅限 `proteinpaintbrowser`（`../tp` 只读）。
+
+### 1.2 原项目结构
+
+根 `package.json` 的 npm workspaces（按依赖图方向排序）：
+
+```
+augen, shared/*, rust, python, R, server, client, front, container/server, container/full
+```
+
+关键目录与职责：
+
+| 目录 | 职责 |
+| --- | --- |
+| `client/` | 前端绘图与交互库（`plots/*`、`termdb`、`dom` 等），esbuild 打包为 `client/dist`，单元测试在浏览器中由 tape + puppeteer 驱动 |
+| `front/` | 门户页面静态资源与 webpack 打包入口，输出到 `front/public/bin` |
+| `server/` | Express 服务端，esbuild 打包 `src/app.ts` 为 `src/app.js`，`server/start.js` 启动 |
+| `public/` | 静态根目录：`index.html` 引用 `./bin/proteinpaint.js`；`cards`、`front.app.js`、`front.html` 是指向 `front/` 的 symlink；`bin/` 为构建产物 |
+| `shared/` | 前后端共用类型与工具（`types`、`utils` 等） |
+| `augen/` | 文档/规格生成工具（`readme.sh` 输出 `public/docs/readme.json`） |
+| `container/` | 容器入口与 shell 脚本测试 |
+| `python/`、`R/`、`rust/` | 可选分析后端（需本机具备运行环境，缺失时服务启动告警但不阻塞） |
+
+---
+
+## 2. 全量 tp 数据切换
+
+### 2.1 旧裁剪数据 vs 全量数据
+
+| 项目 | 旧 `data/tp` | 新 `../tp` |
+| --- | --- | --- |
+| 体积 | 约 1.3M | 约 7.9G |
+| 文件数（maxdepth 3） | 18 | 约 158 |
+| 主要内容 | minimal genome、`refGene.hg38/hg19.gz`、最小 genes db | `anno/`（genes db、msigdb、proteindomain.db、refGene/GENCODE 等）、`dataset/`、`files/`、`genomes/`、`hg19/`、`hg38/`、`tools/`、`utils/` |
+| 配置方式 | `tpmasterdir:"data/tp"` + `file:"./genome/*.js"` + 手动声明 RefGene tracks + 多个 null 覆盖项 | `tpmasterdir:"../tp"` + `file:"../tp/dataset/*.js"`，tracks/geneset 由 genome 声明自动加载 |
+
+用户已确认：**仅切换全量 tp**，不接入 `genomics-data/proteinpaint` 的 NextGen demo fixtures（因此 `datasets` 保持 `[]`）。
+
+### 2.2 `serverconfig.json` 变更
+
+| 配置项 | 旧值 | 新值 |
+| --- | --- | --- |
+| `genomes[].file` | `./genome/hg38.js` 等 | `../tp/dataset/hg38.js`、`../tp/dataset/hg19.js`、`../tp/dataset/OsIRGSP1058.js` |
+| `tpmasterdir` | `data/tp` | `../tp` |
+| `features.disableFileCache` | `true` | `false`（启用文件缓存；`datasets:[]` 时实际运行请求不走文件缓存，见 6.4） |
+| 每 genome `updateAttr` | 含 `defaultcoord`、`majorchr`、`minorchr`、`tracks`（RefGene）、`proteindomain/repeatmasker/fimo_motif/termdbs = null` 等 | 仅保留 `defaultcoord`（hg38 TP53 chr17 7600000–7750000；hg19 TP53 7540000–7690000；rice chr1 1–150000） |
+| 其他 | `nosnp`、`nohicenzyme`、`nohicdomain` 等覆盖项 | 移除，交由全量 genome 数据声明 |
+| 不变项 | `debugmode:false`、`defaultgenome:hg38`、`datasets:[]`、`URL:http://localhost:3456`、`port:3456`、`backend_only:false`、`allow_env_overrides:true`、`allowedEmbedders:["*"]`、`ssl:false`、`cachedir:"cache"` | 保持不变 |
+
+### 2.3 全量数据加载结果
+
+启动后 `/genomes` 返回 `hg38`、`hg19`、`OsIRGSP1058`。
+
+| Genome | 加载统计（gene db） | 启动耗时 | geneset | tracks（自动加载） |
+| --- | --- | --- | --- | --- |
+| `hg38` | 94863 genes / 391482 isoforms / 127663 aliases / 139742 canonical isoforms | 约 1097–1240 ms | 1 个：`Cancer Gene Census` | `RefGene`、`GENCODE v48`、`RepeatMasker` |
+| `hg19` | 49550 genes / 310905 isoforms / 60198 aliases / 0 canonical | 约 690–757 ms | 无 | — |
+| `OsIRGSP1058`（rice） | 35326 genes / 42584 isoforms / 0 aliases / 0 canonical | 约 129–185 ms | 无 | — |
+
+启动日志同时出现 MSigDB `anno/msigdb/db_2023.2.Hs` 初始化（`msigdb initiated as hg38-level geneset db`）与 proteindomain.db 连接。
+
+### 2.4 启动方式与健康检查
+
+- 启动：`./start.sh` 前台 `exec node server/start.js`，写入 `run/pp.pid`。
+- 重要：通过交互式 shell 用 `nohup ./start.sh &` 启动时，命令会话结束后进程组会被回收；应使用后台任务方式（例如本环境中的 Shell `run_in_background:true`，或 systemd/launchd/supervisor 等守护进程）保持服务常驻。
+- 停止：`./stop.sh`（读取 `run/pp.pid`）。
+- 健康检查：`./healthcheck.sh`（支持 `PP_PORT` / `PP_HEALTH_URL`，默认检查 `http://127.0.0.1:3456/healthcheck`）。
+
+---
+
+## 3. 代码与依赖分析
+
+### 3.1 现状问题清单（升级前）
+
+1. **数据源裁剪**：旧 `data/tp` 只有最小骨架，genome 的 geneset/tracks 被 `serverconfig` 手动覆盖为 null 或手工 RefGene，无法展示全量 genome 自带注释与 geneset。
+2. **构建链路分散且慢**：
+   - 客户端构建 `client/esbuild.config.mjs` 未 `await ctx.rebuild()`（异常错误态风险；另有 `ENV == 'dev' || 'prod'` 恒真分支）。
+   - 前端 `front` webpack 每次生产构建 ~18.2s（无缓存）。
+   - server source map 无条件开启，生产包与构建耗时偏大。
+   - 根目录缺少一键本地构建脚本；`front/package.json` 的 `client-dist` 命令缺少 `[ ]` 条件判断。
+3. **依赖版本陈旧或断代**：Express 4、Babel 7、webpack 5.90、ol 10.0、three 0.152、debounce 1.x、ky 1.x、better-sqlite3 12、prettier 2、tape 5.2、TypeScript 5.6、ESLint 9 系等；部分包（`html-webpack-plugin`、`postcss-import`、`install`、`@typescript-eslint/eslint-plugin`、`tough-cookie`）在源码中已无引用。
+4. **源码对新依赖 API 的兼容问题**（升级后需迁移）：Express 5 路由通配符与 `req.query` 只读、Babel 8 移除 `bugfixes`/`plugin-syntax-dynamic-import`、webpack-cli 7 的 ESM 配置下 `__filename`、Three 0.187 移除 `examples/jsm` 字体路径、OL 10.11 `grid.getExtent()` 可为 null、debounce 4 改为默认导出且语义变化、`@gmod/bam` 错误文案大小写、d3-regression 2 泛型、类型收紧等。
+5. **可移植性不足**：`start.sh` 硬编码 `data/tp`、只认 `.runtime/bin/node` 且不校验 Node 版本、不校验数据路径和缓存目录可写性；无法通过环境变量切换数据源/缓存/端口。
+6. **可开发性不足**：缺少统一 `typecheck`、`build:local`；webpack 构建无 filesystem cache，改一行代码要等 ~18s；测试产物（coverage、tape bundle 等）散落源码目录。
+
+### 3.2 技术与架构评估
+
+- **架构合理，保留**：静态 ES module + 预打包工具、Express 路由分层、workspace 依赖图、tape/puppeteer 浏览器单测，这些是 ProteinPaint 生态的既有约束，全量重写会破坏内部 `@sjcrh/*` 协作与功能等价性，故保持架构。
+- **真正的效率瓶颈**：不在运行时 Node 服务，而在前端 webpack 冷构建（~18s）与数据加载（全量 gene db 约 1–1.3s，属于数据规模带来的必然成本）；运行期接口均在毫秒级（见 6.3）。
+- **可移植性瓶颈**：启动脚本写死路径和 Node 位置，缺少输入校验。
+
+---
+
+## 4. 技术升级与源码迁移
+
+### 4.1 升级矩阵
+
+> 原则：内部 `@sjcrh/*` 固定版本不升级；仅升级第三方依赖并迁移源码；所有升级后构建、typecheck、单测与 smoke 验证通过。
+
+#### 根目录（devDependencies）
+
+| 包 | 旧版本 | 新版本 |
+| --- | --- | --- |
+| typescript | 5.6.3 | 5.9.3 |
+| @types/node | 20.2.4 | 24.19.5 |
+| @types/tape | 5.6.4 | 5.8.1 |
+| @types/d3 | 7.4.0 | 7.4.3 |
+| eslint | 10.8.1 | 10.17.0 |
+| typescript-eslint | 8.67.0 | 8.76.0 |
+| eslint-config-prettier | 10.1.8 | 10.2.0 |
+| globals | 17.11.0 | 17.15.0 |
+
+同时 `package.json` 新增 `engines`（`node >= 24`、`npm >= 11`）和脚本 `build:local`、`typecheck`。
+
+#### client
+
+| 包 | 旧版本 | 新版本 |
+| --- | --- | --- |
+| @babel/core / 插件 / 预设 | 7.9 / 7.21 | 8.1（新增 `@babel/runtime ^8.1.8`） |
+| babel-loader | 8.2.2 | 10.1.1 |
+| webpack | 5.90.3 | 5.114.0 |
+| webpack-cli | 4.10.0 | 7.3.3 |
+| css-loader | 6.7.1 | 7.1.5 |
+| style-loader | 3.3.1 | 4.0.0 |
+| source-map-loader | 4.0.1 | 5.0.0 |
+| postcss | 8.4.41 | 8.5.35 |
+| d3 | 7.6.1 | 7.9.2 |
+| d3-beeswarm | 0.0.4 | 0.0.5 |
+| d3-regression | 1.3.10 | 2.2.0 |
+| debounce | 1.2.0 | 4.0.0 |
+| ol | 10.0.0 | 10.11.0 |
+| ol-ext | 4.0.21 | 4.0.39 |
+| three | 0.152.2 | 0.187.0 |
+| puppeteer | 25.8.0 | 26.3.0 |
+| prettier | 2.8.8 | 3.10.3 |
+| tape | 5.2.2 | 5.11.0 |
+| monocart-coverage-reports | 2.12.1 | 3.3.2 |
+| svg2pdf.js | 2.5.0 | 2.9.0 |
+| highlight.js | ~11.2.0 | ^11.13.0 |
+| hyparquet | 1.26.1 | 1.35.2 |
+| hyparquet-compressors | 1.1.1 | 1.1.5 |
+| @types/ol-ext | 3.4.0 | 3.6.8 |
+| @types/semver | 7.7.1 | 7.8.0 |
+| buffer（新增） | — | ^6.0.3 |
+| 移除 | `html-webpack-plugin`、`postcss-import`、`install`、`@typescript-eslint/eslint-plugin` | — |
+
+#### server
+
+| 包 | 旧版本 | 新版本 |
+| --- | --- | --- |
+| @babel/*（含 register/runtime） | 7.9 / 7.14 / 7.21 | 8.1（register/runtime 8.1.8） |
+| express | 4.17.1 | 5.3.0 |
+| express-session | 1.18.1 | 1.19.0 |
+| express-basic-auth | 1.1.5 | 1.2.1 |
+| body-parser | 1.15.2 | 2.4.0 |
+| compression | 1.6.2 | 1.8.2 |
+| cookie-parser | 1.4.5 | 1.4.7 |
+| better-sqlite3 | 12.4.1 | 13.2.0 |
+| ky | 1.2.1 | 2.3.0 |
+| generic-filehandle2 | 2.5.1 | 2.7.3 |
+| @gmod/bam | 10.1.0 | 10.3.1 |
+| @gmod/bbi | 12.0.0 | 12.3.0 |
+| @gmod/bgzf-filehandle | 6.8.2 | 6.8.5 |
+| @gmod/indexedfasta | 5.0.13 | 5.0.14 |
+| @gmod/tabix | 3.12.0 | 3.13.2 |
+| secure-json-parse | 4.1.0 | 4.1.1 |
+| skia-canvas | ~4.0.0 | ~4.0.2 |
+| tiny-async-pool | 1.2.0 | 2.1.0 |
+| d3 | 7.6.1 | 7.9.2 |
+| deep-object-diff | 1.1.0 | 1.1.9 |
+| esbuild | ^0.28.1 | ^0.28.2 |
+| tsx | 4.7.1 | 4.23.16 |
+| node-watch | 0.7.1 | 0.7.4 |
+| c8 | 10.1.3 | 12.0.0 |
+| typescript | 5.6.3 | 5.9.3 |
+| prettier | 2.8.8 | 3.10.3 |
+| tape | 5.2.2 | 5.11.0 |
+| @types/better-sqlite3 | 7.6.13 | 9.6.0 |
+| @types/node | 20.11.24 | 24.19.5 |
+| @types/express | ^5.0.0 | ^5.0.6 |
+| @types/express-session | 1.18.1 | 1.19.0 |
+| 移除 | `@types/tough-cookie`、`tough-cookie`、`@typescript-eslint/eslint-plugin`、`@babel/plugin-syntax-dynamic-import` | — |
+
+#### front 与其他 workspace
+
+| Workspace | 变更 |
+| --- | --- |
+| front | `webpack ^5.76.0 → ^5.114.0`、`webpack-cli ^4.9.2 → ^7.3.3`、新增 `buffer ^6.0.3` |
+| shared/utils | `secure-json-parse 4.1.0 → 4.1.1` |
+| shared/types | `typescript → 5.9.3` |
+| augen | `esbuild 0.28.1 → 0.28.2`、`express 4.17.1 → 5.3.0`、`tape 5.2.2 → 5.11.0`、`tsx 4.7.1 → 4.23.16` |
+| container 三个 package.json | 未变更 |
+
+### 4.2 源码迁移与兼容修复
+
+| 文件 | 变更 | 原因 |
+| --- | --- | --- |
+| `server/src/app.ts` | `app.set('query parser','extended')`；增加中间件以 `Object.defineProperty` 将 `req.query` 设为可写 | Express 5 默认 query 解析与 Express 4 不同，且 `req.query` 为只读 getter，旧代码会重写 `req.query` |
+| `client/test/puppet.js` | 通配路由由 `'*'` 改为 `'/{*splat}'` | Express 5 path-to-regexp v8 语法变更（缺参数名报 `PathError`） |
+| `client/esbuild.config.mjs` | `await ctx.rebuild()`；修复 `ENV == 'dev' || ENV == 'prod'` | 原逻辑恒真且未等待重建完成 |
+| `front/webpack.config.js`、`client/webpack.tape.config.mjs` | ESM 配置改用 `import.meta.filename` / `import.meta.dirname` 并配置 filesystem cache | webpack-cli 7 / ESM 下 `__filename` 未定义 |
+| `babel.config.json`、`client/.babelrc` | 移除 `bugfixes` 选项与 `@babel/plugin-syntax-dynamic-import` | Babel 8 已内置/移除 |
+| `client/plots/scatter/model/regression.ts` | `regressionLinear<Point>()`、`regressionPoly<Point>()` | d3-regression 2.x 泛型签名变化 |
+| `client/plots/scatter/viewmodel/scatterViewModel3D.ts` + 新增 `helvetiker_regular.typeface.json` | 字体 JSON vendored 到本目录，改为相对路径 import | Three 0.187 移除 `examples/jsm` 字体导出路径 |
+| `client/plots/w2/view/View.ts`、`client/plots/w2/wsi.direct.ts` | 对 `grid.getExtent()` 返回 null 加守卫（视图报错并 return / direct 抛错） | OpenLayers 10.11 类型允许 null |
+| `client/plots/disco/label/test/LabelsMapper.unit.spec.ts` | 改用 `structuredClone` | jsdom 测试环境兼容 |
+| debounce 4 迁移（`client/dom/GeneSetEdit/GenesMenu.ts`、`client/dom/genesearch.ts`、`client/dom/search.ts`、`client/dom/tables/TableBase.ts`、`client/plots/brainImaging.ts`、`client/src/block.js`、`client/src/block.mds.svcnv.clickitem.js`、`client/src/gene.js`、`client/termdb/search.js`、`client/termsetting/handlers/qualitative.ts`） | 全部改为默认导入 `import debounce from 'debounce'`；并修复 `client/dom/search.ts` 与 `client/termsetting/handlers/qualitative.ts` 中原本 `debounce(this.addSearchItems(), 400)` / `debounce(this.onKeyUp(group), 1000)` 立即执行的错误，改为先创建 debounced 函数再在事件中调用 | debounce 4 为默认导出且返回值/用法变化 |
+| `server/src/bcf.ts:263` | `let carry: Buffer = Buffer.alloc(0)` | 新版 `@types/node` Buffer 类型收紧 |
+| `server/src/tools/test/standIns.ts` | 日志改为单次写整行并处理零参数（`IFS` 读取、`\037` 分隔） | 并发子进程写日志交错导致单测解析失败 |
+| `server/src/test/bamFile.unit.spec.ts` | 错误文案匹配改为 `/not a BAM file/i` | `@gmod/bam` 10.3 错误文案大小写变化 |
+| `client/package.json`、`front/package.json` | client 新增 `buffer`；front 修复 `client-dist` 的 `if [ ! -d ../client/dist ]` 条件 | esbuild 解析 `buffer`；shell 语法修复 |
+
+### 4.3 构建与开发体验优化
+
+- 新增 `scripts/build-local.mjs`（`npm run build:local`）：固定 PATH 注入 `.runtime/bin` 与 `node_modules/.bin`，依次执行
+  1. client build（`ENV=prod` esbuild）
+  2. front webpack 构建（先清理 `front/public/bin`，`NODE_ENV=production`）
+  3. 同步 `front/public/bin` → `public/bin`（rm + cp，保留时间戳，打印文件数）
+  4. server build（`server/build.sh`，esbuild 生成 `server/src/app.js`）
+  每步打印耗时，任一步失败非零退出。
+- webpack filesystem cache：`front` 缓存目录 `node_modules/.cache/webpack-front`、`client` tape 缓存目录 `node_modules/.cache/webpack-tape`，`buildDependencies.config` 指向配置文件，改配置会自动失效。
+- `server/build.sh`：默认关闭 source map，仅 `PP_SOURCE_MAPS=1` 时加 `--sourcemap`。
+- 新增 `npm run typecheck`（`client tsc` + `server typecheck`）。
+- `start.sh` 可移植性改造：
+  - 环境变量：`PP_PORT` / `PORT`（校验 1–65535 整数）、`PP_TPMASTERDIR`（默认 `$ROOT/../tp`）、`PP_CACHEDIR`（默认 `$ROOT/cache`）、`PP_PUBLIC_URL`、`NODE_BIN`、`PP_SOURCE_MAPS=1`。
+  - Node 选择顺序：合法 `NODE_BIN` → `$ROOT/.runtime/bin/node` → `PATH` 中 `node`，均要求主版本 ≥ 24，否则报错退出。
+  - 数据校验：`tpmasterdir` 存在且包含 `dataset/hg38.js`、`dataset/hg19.js`、`dataset/OsIRGSP1058.js`；`cachedir` 可创建且可写。
+  - 合并外部 `PP_SERVERCONFIG_OVERRIDES`（保留用户已有覆盖项）。
+  - 端口/URL 注入通过 `PP_SERVERCONFIG_OVERRIDES` 传给 `server/start.js`。
+- 测试产物与源码隔离：清理开发/测试残留（见第 7 节）。
+
+---
+
+## 5. 最新技术采用情况
+
+### 5.1 已采用
+
+| 方向 | 采用情况 |
+| --- | --- |
+| Node 运行时 | 升级到 Node 24（`engines` 声明 `>=24`、`npm >=11`），校验脚本与依赖（`@types/node 24`）同步 |
+| Web 框架 | Express 4 → Express 5（含 query parser 兼容层、path-to-regexp v8 路由语法） |
+| 编译工具链 | Babel 8、webpack 5.114 + filesystem cache、esbuild 0.28、tsx 4.23 |
+| 类型系统 | TypeScript 5.9.3、`@types/*` 对齐 Node 24；typescript-eslint 8.76 + ESLint 10 |
+| 数据/几何库 | Three 0.187（3D 散点）、OpenLayers 10.11（WSI/地图）、d3 7.9、hyparquet 1.35、better-sqlite3 13 |
+| 网络/工具 | ky 2、generic-filehandle2 2.7、prettier 3、c8 12、tape 5.11 |
+| 质量工具 | 统一 `npm run typecheck`、ESLint 10、`build:local` 一键构建 |
+
+### 5.2 评估后暂未采用及原因
+
+| 技术 | 结论 | 原因 |
+| --- | --- | --- |
+| TypeScript 7（原生 Go 编译器） | 暂不采用 | 发布/生态兼容期，typescript-eslint、tsc 项目引用与内部 `@sjcrh/*` 工具对 TS7 适配未稳定；当前 TS 5.9 已满足需求 |
+| 重写为 React / Vue | 不采用 | 现有 client 为命令式图形/图表库（大量 DOM/Canvas/OL/Three 直接操作），重写风险高且会破坏功能等价与内部共享包协作 |
+| 前端立即切换 Vite / Rspack / Turbopack | 暂不采用 | `front` 仅负责一次性入口打包，启用 webpack filesystem cache 后热构建约 1.5s；迁移需改动构建入口与 esbuild 混用链路，收益有限、风险较大，可后续单独评估 |
+| pnpm / Bun | 未切换 | workspace 与 `npm` lock 结构深度绑定，内部包与 native 模块安装流程已按 npm 验证，切换会扩大改动面 |
+
+---
+
+## 6. 运行效率、可移植性、可开发性实测
+
+### 6.1 构建效率
+
+| 指标 | 升级前基线 | 升级后实测 |
+| --- | --- | --- |
+| client esbuild 构建 | 约 1114ms（rebuild） | 约 1694ms（完整生产构建） |
+| front webpack 冷缓存 | 18241ms（compiled，含 2 warnings） | 约 13.7s 首次冷缓存；最终产物 619 文件（3 warnings） |
+| front webpack 热缓存（filesystem cache） | 无缓存 | 1571ms（compiled 808ms） |
+| server esbuild | 约 22ms + 6ms（两步） | 1920ms（含 npm 启动与打包 `app.ts`） |
+| `npm run build:local` 全量（热缓存） | 无此脚本 | 总耗时 real 约 **6.29s** |
+
+构建产物校验：`public/bin` 与 `front/public/bin` 均为 619 个文件且 `diff -rq` 完全一致；`public/bin/test` 已不存在（测试产物不再混入发布目录）；`public/cards`、`public/front.app.js`、`public/front.html` 三个 symlink 完好；`public/index.html` 仍引用 `./bin/proteinpaint.js`。
+
+### 6.2 服务启动（全量 tp）
+
+- 最终稳定日志：hg38 1097ms、hg19 757ms、OsIRGSP1058 185ms（gene db 加载）；随后 `server code loaded`、cache monitor 启动、`Validation succeeded.`、`STANDBY AT PORT 3456`。
+- 与旧裁剪数据的启动约 2.9s 相比，全量数据启动耗时增加（约 4–5s 量级），主要来自 gene db/msigdb/proteindomain 的加载，属于数据规模差异而非回归；初始化完成后运行期接口均为毫秒级。
+- 启动时缓存清理扫描 23 个缓存子目录，当前均为 0 文件（见 6.4）。
+
+### 6.3 运行期接口耗时（3456 端口，各测 5 次）
+
+| 端点 | 状态 | 耗时范围 | 响应大小 |
+| --- | --- | --- | --- |
+| `/healthcheck` | 200 | 1.4–8.4 ms | 866 B |
+| `/`（门户 HTML） | 200 | 1.1–2.2 ms | 560 B |
+| `/genomes` | 200 | 1.4–26.7 ms（中位约 2.3ms） | 27954 B |
+| `/bin/proteinpaint.js` | 200 | 2.5–4.6 ms | 1141047 B（约 1.1 MB） |
+| `/cardsjson` | 200 | 1.2–5.1 ms | 33 B |
+
+### 6.4 缓存行为说明
+
+- `serverconfig.json` 已设 `features.disableFileCache: false`。
+- 启动后在根 `cache/` 创建了 23 个子目录（`bam`、`bedj`、`de`、`diffLR`、`dm`、`dmr`、`ds`、`extApiResponse`、`ftp`、`gdcCounts`、`geneBodyMeth`、`grin2`、`gsea`、`http`、`https`、`massSession`、`massSessionTrash`、`samplelst`、`sessionsByCred`、`snpgt`、`topve`、`wsitiles` 等），但 `find cache -type f` 为 **0**。
+- 原因：当前 `datasets: []`，本次验证的接口（genome/gene 查询等）不经过需要落盘缓存的数据集分析路径；文件缓存管理逻辑由 `server/src/test/CacheManager.unit.spec.ts` 单测覆盖并通过。接入 dataset 后该目录才会实际写入缓存文件。
+
+### 6.5 可移植性
+
+- 所有路径均可通过环境变量覆盖，`start.sh` 内部使用 `ROOT`（脚本所在目录）相对定位，不依赖固定 `/Users/...` 绝对路径；`serverconfig.json` 使用相对路径 `../tp` 与 `cache`。
+- 已验证环境变量覆盖组合：`PP_PORT=3457 PP_CACHEDIR=/tmp/pp-cache-test PP_TPMASTERDIR="$PWD/../tp" PP_PUBLIC_URL=http://localhost:3457 NODE_BIN="$PWD/.runtime/bin/node" ./start.sh` → 3457 启动通过、3456 不被占用、临时缓存目录创建、`/genomes` 与 `/genelookup` 正常、停止后清理。
+- 已验证 `NODE_BIN=/no/such/node` 自动回退到 `$ROOT/.runtime/bin/node`；`PP_SOURCE_MAPS=1` 时进程命令行出现 `--enable-source-maps`（`ps` 确认为 `.runtime/bin/node --enable-source-maps server/start.js`）。
+- `sh -n start.sh healthcheck.sh stop.sh` 语法检查通过。
+- 依赖安装需注意：`PUPPETEER_SKIP_DOWNLOAD=1 npm install --no-audit --no-fund`（避免 puppeteer 下载 Chrome 卡住）；npm 11 对 native 模块安装脚本有 allowScripts 提示，当前安装的原生模块可正常工作；从零 `npm ci` 的完整复现未在本次验证（见第 7 节）。
+
+### 6.6 可开发性
+
+- 一条命令完成本地生产构建：`npm run build:local`。
+- 静态检查：`npm run typecheck`（client + server 全量 tsc 通过）、`npm run lint`（ESLint 通过）、`npm run test:eslint-rules`（75/75）。
+- 前端构建有 filesystem cache，重复构建从 ~18s 降到 ~1.5s。
+- 服务端默认不产出 source map，调试时可 `PP_SOURCE_MAPS=1 ./start.sh`；`server/build.sh` 也支持 `PP_SOURCE_MAPS=1` 重新生成带 source map 的 `server/src/app.js`。
+- 按需测试命令：`client/./test.sh "<glob>"`（浏览器单测）；server 用 tape；`npm run test:container`、`npm run test:eslint-rules`。
+- 测试与临时产物已清理出源码目录，不污染工作区。
+
+---
+
+## 7. 验证记录
+
+### 7.1 已通过的验证
+
+| 验证项 | 命令 / 内容 | 结果 |
+| --- | --- | --- |
+| 全量构建 | `npm run build:local` | 通过，exit 0；client 1694ms / front 1571ms / server 1920ms；同步 619 文件 |
+| 产物一致性 | `diff -rq public/bin front/public/bin` | 无差异；symlink 完好；`public/bin/test` 不存在 |
+| 类型检查 | `npm run typecheck` | 通过，exit 0 |
+| Lint | `npm run lint` | 通过；`npm run test:eslint-rules` 75/75 |
+| 容器脚本测试 | `npm run test:container` | 61/61 通过 |
+| client 浏览器单测 | tape + puppeteer（8984 用例） | **8984/8984 通过**，real 71.54s |
+| server 单测 | tape（`server/src/test` 等） | 2646 个 `ok`，**1 个失败**：`dmrScanRows` 调用 `python/src/query_element_values.py` 因本机 Python 缺 `h5py` 报错（环境依赖缺失，非升级回归） |
+| augen 测试 | `c8 tsx src/test/runSpecs.js` | 失败：`closestSpec` 依赖 git 仓库信息，当前目录无 `.git`（环境原因，非升级回归） |
+| 服务启动 | `./start.sh`（后台常驻） | 3456 端口启动成功，`Validation succeeded.` |
+| 健康检查 | `./healthcheck.sh` | `ProteinPaint healthcheck passed: http://127.0.0.1:3456` |
+| 接口功能 | `/genomes`、`/genelookup`（hg38/hg19 TP53 命中）、`/tkbedj` POST（RefGene 区域含 TP53）、`/termdb/config`（返回 `invalid dslabel`）、`/cardsjson` 200、`/isoformlst` GET 正常 | 正常 |
+| 浏览器 smoke | 系统 Chrome + `/tmp/pp-smoke.mjs` 打开 `/?genome=hg38&gene=TP53` 与 `/` | 无 console/page 错误，仅既有 `/favicon.ico` 404；截图 `/tmp/pp-smoke.png` 首页渲染正常 |
+| 环境变量覆盖 | 临时 3457 端口 + 临时 cache + `PP_PUBLIC_URL` + `NODE_BIN` | 通过，停止后清理临时目录 |
+| `NODE_BIN` 非法回退 | `NODE_BIN=/no/such/node` | 自动回退 `.runtime/bin/node`，启动通过 |
+| `PP_SOURCE_MAPS=1` 运行期 | 临时 3458 端口启动 | `ps` 显示 `--enable-source-maps server/start.js`，健康检查通过，随后停止并恢复 3456 |
+| shell 语法 | `sh -n start.sh healthcheck.sh stop.sh` | 通过 |
+| ky 1→2 兼容 | 本地 Node 24 小测试（GET JSON、302 重定向跟随、404 错误对象 `e.response.status`、`e.request.headers.delete`、`timeout:false`/`retry:0`/`headers`） | 全部符合预期；server 源码无需改动 |
+
+### 7.2 未验证 / 环境受限项
+
+| 项 | 说明 |
+| --- | --- |
+| `npm ci` 从零复现 | 本次升级后未清空 `node_modules` 做完整 `npm ci`；npm 11 对 native 模块安装脚本有 allowScripts 提示，当前原生模块（如 better-sqlite3、skia-canvas）来自首次安装且运行正常。换机部署时建议按 `PUPPETEER_SKIP_DOWNLOAD=1 npm install --no-audit --no-fund` 安装并确认 native 模块构建 |
+| client `test:integration` | 61 个规格依赖 `TermdbTest` dataset，与当前 `datasets:[]` 配置不匹配，未运行 |
+| `dmrScanRows` server 单测 | 本机 Python 缺 `h5py`，未安装用户环境依赖 |
+| singlecell 3D 浏览器验证 | 无 singlecell dataset，Three 0.187 相关改动由构建与全量 typecheck 保证，未做实际 3D 视图渲染验证 |
+| rice `genelookup` | `/genelookup?genome=OsIRGSP1058&input=Os01g0100100&deep=1` 返回空（标识符与全量 rice gene db 不匹配）；rice genome 本身加载正常（35326 genes） |
+| 文件缓存实际落盘 | 见 6.4，`datasets:[]` 下未触发落盘；由 CacheManager 单测覆盖 |
+| 浏览器 smoke 覆盖面 | 只对 hg38 TP53 与首页做了浏览器验证，未逐一跑 hg19/rice 视图 |
+| 启动警告 | 见 7.3，均属环境/配置预期告警，不阻塞服务 |
+
+### 7.3 启动已知警告（预期内）
+
+1. `rust/target/wasm/` 与 `rust/target/release/` 缺失：rust wasm/binary 未构建，需要 rust 的请求会失败（`npm run build:wasm -w rust` 可补）。**2026-12-18 更新**：已下载官方 `rust-wasm-2.234.0.tar.gz` 解包到 `rust/target/wasm/`（含 align/corr/fisher/hclust/indel/survival/sv/wilcoxon 8 个 wasm），indel 已改用 wasm 并在服务端日志验证成功（`Time taken to run rust indel pipeline`）；`target/release` 原生二进制仍不存在，由 wasm 模块兜底。
+2. `serverconfig.whiteListPaths is not set`：按 genome/dataset 声明加载文件路径；自定义 track/预生成 session 等按路径访问场景需配置 `whiteListPaths`。
+3. `R is not usable ... no package called 'cmprsk'`：本机 R 缺包，需要 R 的请求会失败。
+4. `hg38`/`hg19`: `fimo_motif.annotationfile` 键名不在 `dsFileKeys.ts` 中（全量 genome 数据携带该键引发的告警，不影响加载）。
+5. `term2role table missing`：MSigDB 库缺少该表（数据内容提示）。
+6. 大量 `Skipped setting up route: /termdb/*、/blat、/bam、/gdc/*、/mds*、/singleCell/* 等`：因 `datasets: []` 没有 dataset，相关路由按预期跳过。
+7. 缓存清理日志全部 `deleted 0 of 0 ... cached files`：与 6.4 一致。
+
+---
+
+## 8. 已实施与后续建议
+
+### 8.1 已实施（本次完成）
+
+- [x] 备份原工程（`/tmp/plantomicsbrowser-backup-20261218-101240.tar.gz`，约 40M，5127 条目）并解包到 `/tmp/old-tree` 用于 diff。
+- [x] `serverconfig.json` 切换到全量 `../tp` 数据，保留三 genome 默认视口，启用文件缓存开关。
+- [x] 三个 genome 全量数据启动验证：geneset/tracks、gene lookup、区域查询、MSigDB/proteindomain 加载。
+- [x] 第三方依赖全面升级（root/client/server/front/shared/augen），内部 `@sjcrh/*` 保持不变。
+- [x] 源码兼容迁移（Express 5、Babel 8、webpack-cli 7 ESM、Three 0.187、OpenLayers 10.11、debounce 4、d3-regression 2、类型收紧等）。
+- [x] 新增 `scripts/build-local.mjs`、`npm run build:local`、`npm run typecheck`，webpack filesystem cache，server source map 开关。
+- [x] `start.sh` 可移植性改造与输入校验、`healthcheck.sh` 支持 `PP_PORT`/`PP_HEALTH_URL`。
+- [x] 全量构建、typecheck、lint、eslint-rules、container、client 单测、接口与浏览器 smoke、环境变量覆盖、回退与 source map 运行期验证。
+- [x] 清理测试残留（`client/.coverage`、`augen/coverage`、`client/passedTests.txt`、`client/test/internals-test.js`、`client/test/tape.bundle.js(.map)`、`server/.cache*`、`server/serverTests.js`、`server/serverconfig.json`）。
+
+### 8.2 后续建议（未在本次实施）
+
+1. **接入 dataset 后再验证文件缓存与 termdb 路由**：`datasets: []` 是当前很多路由被跳过、缓存 0 文件的直接原因；如需完整功能可后续引入正式 dataset 配置（用户此前明确暂不接入 demo fixtures）。
+2. **补全原生/可选分析后端**：按需构建 rust wasm/binaries、安装 R `cmprsk`、Python `h5py`。
+3. **配置 `whiteListPaths`**：若需要按路径加载 session/track 文件，按 7.3 提示配置相对 `tpmasterdir` 的白名单或 `ALLOW_ALL_TP_PATHS`。
+4. **从零安装复现**：在干净环境验证 `npm ci` 与 native 模块脚本（npm 11 allowScripts）。
+5. **后续技术评估**：在生态成熟后评估 TypeScript 7、Vite/Rspack/Turbopack 迁移；本次未采用的决策仍可通过独立分支做基准对比。
+6. **持续性能观察**：全量数据冷启动 ~4–5s 主要成本在 gene db 加载，如后续需要进一步优化，可评估按需/懒加载 genome 或将 `tpmasterdir` 放到更快的本地存储。
+
+---
+
+## 9. 回退方案
+
+1. **工程整体回退**：从备份包恢复（备份位于 `/tmp`，属临时目录，若已清理需用部署前的工程副本）：
+   ```sh
+   tar -xzf /tmp/plantomicsbrowser-backup-20261218-101240.tar.gz -C /Users/siyangming/Desktop/genomics-data/proteinpaintbrowser
+   ```
+   解包后的旧文件参考副本位于 `/tmp/old-tree`（含旧 `serverconfig.json`、旧 `start.sh` 等）。
+2. **只回退配置**：将 `/tmp/old-tree/serverconfig.json` 覆盖回根目录，即回到 `tpmasterdir:"data/tp"` + `./genome/*.js` + 手动 RefGene tracks + `disableFileCache:true` 的裁剪模式（旧 `data/tp` 目录仍在原位置未被删除）。
+3. **只回退启动脚本**：用 `/tmp/old-tree/start.sh`、`/tmp/old-tree/healthcheck.sh` 覆盖当前脚本（旧脚本固定 `data/tp` 且强制 `--enable-source-maps`）。
+4. **只回退依赖**：还原 `package.json`、`package-lock.json` 后重新 `PUPPETEER_SKIP_DOWNLOAD=1 npm install --no-audit --no-fund`，并直接部署之前的生产构建产物 `public/bin`（升级前的 `client/dist` 与 `public/bin` 已在备份包内）。
+5. **回退后重建**：任何源码回退后执行 `npm run build:local`（旧版本无此脚本时按原流程分别构建 client/front/server）。
+
+---
+
+## 10. 本地运行速查
+
+```sh
+cd /Users/siyangming/Desktop/genomics-data/proteinpaintbrowser
+export PATH="$PWD/.runtime/bin:$PATH"          # Node v24.24.0 / npm 11.21.3
+
+# 依赖（首次或重置后，务必跳过 puppeteer Chrome 下载）
+PUPPETEER_SKIP_DOWNLOAD=1 npm install --no-audit --no-fund
+
+# 本地生产构建（client esbuild → front webpack → 同步 public/bin → server esbuild）
+npm run build:local
+
+# 类型检查 / Lint
+npm run typecheck
+npm run lint
+
+# 启动（需在可常驻的后台/守护进程方式下运行，前台为 exec node server/start.js）
+./start.sh
+
+# 健康检查 / 停止
+./healthcheck.sh
+./stop.sh
+
+# 可选环境变量
+# PP_PORT=3456  PP_PUBLIC_URL=http://localhost:3456
+# PP_TPMASTERDIR="$PWD/../tp"  PP_CACHEDIR="$PWD/cache"
+# NODE_BIN="$PWD/.runtime/bin/node"  PP_SOURCE_MAPS=1
+```
+
+默认访问地址：`http://localhost:3456/`；默认视口：hg38 -> TP53（chr17:7600000-7750000），hg19 -> TP53（chr17:7540000-7690000），OsIRGSP1058 -> chr1:1-150000。
+
+---
+
+## 11. app 模块可用性排查与修复（2026-12-18）
+
+### 11.1 用户报告的症状与根因
+
+- 首页点击 `Pediatric Cancer Mutation` 数据集 → 搜 `TP53` → 选 `✓TP53` → 点 `Run Result from URL`，新标签页报错 `invalid name from dataset[]: invalid dsname`。
+- 根因：
+  1. 原 `front/public/cards/pcmBtn.json` 使用 legacy 参数 `dsURLparam: "dataset=Pediatric&..."`，但当前 `../tp` 全量数据下 `hasMdsDataset(genomes)` 为 false，`/dataset/*` 等 legacy 路由未注册，`Pediatric` 名称不存在，导致 mds 初始化阶段报 `invalid dsname`。
+  2. 首页多个卡片/示例依赖已下线或当前不可用的远端数据集（Pediatric/GDC/CIViC/SJLife/PNET 等）及 `proteinpaint_demo` 相对路径文件；而全量 `../tp` 中部分 demo 数据缺少 tabix 索引或文件缺失。
+
+### 11.2 配置与数据层修复
+
+- **挂载本地 ClinVar 数据集**：`serverconfig.json` 的 `hg38`/`hg19` 均增加：
+  ```json
+  "datasets": [{ "name": "ClinVar", "jsfile": "./server/dataset/clinvar.hg38.js" }]
+  ```
+  （`hg19` 对应 `clinvar.hg19.js`）。数据集文件位于本地 `../tp` 的 `hg38/clinvar.hg38.bcf.gz`、`hg19/clinvar.hg19.bcf.gz`（mds3 格式，支持蛋白视图 lollipop）。
+- **本地数据目录与演示文件归位**：`tpmasterdir: "tp-local"`；原本 `tp-local/proteinpaint_demo` 以硬链接/副本叠加补充演示文件与索引。后按用户要求将 `tp-local/proteinpaint_demo` 中缺失的 71 个文件移动到 `../tp/proteinpaint_demo`（移动后 `../tp/proteinpaint_demo` 共 81 个文件），并将 `tp-local/proteinpaint_demo` 改为指向 `../../tp/proteinpaint_demo` 的符号链接，`tpmasterdir` 与 `start.sh` 保持不变；`start.sh` 使用 `TPMASTERDIR=${PP_TPMASTERDIR:-$ROOT/tp-local}`。
+- **白名单**：`whiteListPaths: ["proteinpaint_demo"]`，使 `proteinpaint_demo/...` 相对路径可被 track 读取；`cachedir: "cache"`，`defaultgenome: "hg38"`，`port: 3456`，`URL: "http://localhost:3456"`。
+- **演示数据补索引**（原 `tp-local/proteinpaint_demo`，现已随文件归位到 `../tp/proteinpaint_demo`，逐文件 `tabix -f ...`）：
+  - `-p bed`：hg19/arc/mango.gz、bedj/*.gz、junction/*.gz、pgv/*.gz、hg38/GP/TCGA_DLBC.{CNV,fpkm}.gz、LD/*_demo_slice.bed.gz、bedjExonColorDemo.gz、exprank/*.gz 等；
+  - `-p vcf`：hg38/GP/TCGA_DLBC.vcf.gz；
+  - `-s1 -b2 -e2`（单点格式）：hg19/bampile/tk.gz、hg19/aicheck/file.gz；
+  - 原有 `.tbi`/`.csi` 保留。注意 tabix 索引 mtime 需 ≥ 数据文件（秒级比较），否则 `indexedFile.ts` 报 `the index file is older than the data file`。
+  - `hg19/aicheck/file.gz` 原本首行字段头无 `#` 导致 tabix 失败：已重打包为 `#Chr Pos ...` 表头（`gzip -dc | awk ... | bgzip -c`）并生成索引，验证 `tabix file.gz chr9:36816442-37058548` 有输出。
+- **rust 模块**：下载官方 `https://github.com/stjude/proteinpaint/releases/download/v2.234.0/rust-wasm-2.234.0.tar.gz`，解包到 `rust/target/wasm/`（align/corr/fisher/hclust/indel/survival/sv/wilcoxon）。此前 BAM 复杂 indel 请求因 `rust/target/release/indel ENOENT` 报错，现在走 wasm 成功（日志出现 `Time taken to run rust indel pipeline`）。
+
+### 11.3 首页卡片与 app 改造
+
+- **数据集入口替换**：
+  - 新增 `front/public/cards/clinvarBtn.json`（`dsButton`）：`name: "ClinVar"`、`availableGenomes: ["hg38","hg19"]`、`searchBar: "gene"`、`dsURLparam: "mds3=ClinVar"`、`runargs.tracks: [{type:"mds3",dslabel:"ClinVar"}]`，替代原 Pediatrics 按钮；
+  - `featuredDatasets.json` 仅保留 ClinVar；
+  - `lollipop.json` 示例 0/6 改为 ClinVar，`tkFeatures.json` 示例 3 改为 ClinVar TP53；
+  - `junction.json` 示例 1/2、`genomepaint.json` 示例 0/1/2、`exprank.json` 示例 0、`bigwig.json`/`bedj.json`/`BCF.json` 的 Remote File 示例、`lollipop.json` 示例 1、`databrowser.json` 2/3、`disco.json` 2/3 等依赖远端/legacy 路由的示例均加 `"hidden": true`。
+- **整卡隐藏**：`front/public/cards/index.json` 中以下卡片加 `"hidden": true`：`genomepaint`、`exprank`（当前 3 个/1 个示例均依赖 legacy `/mdssvcnv`、`/mdsexpressionrank` 404）、`hic`（5.7GB 数据不可用/404）、`bampile`、`gdcbam`、`maf.timeline`、`scatterplot`、`singlecell`、`dataMatrix`、`geneExp`。
+- **隐藏机制**：仅隐藏 UI 入口（`adSandbox.js` 过滤 ppcall `hidden`、drawer 过滤卡片 `hidden`）；直接构造 URL 访问仍会命中旧路由返回 404，属预期。
+- **legacy 路由**：`mdssvcnv`、`mdsexpressionrank`、`mdsjunction`、`mdssurvivalplot`、`mdsgeneboxplot`、`mdsgenecount`、`mdssamplesignature`、`samplematrix` 仅在 `hasMdsDataset(genomes)` 为真时注册；当前仅挂载 mds3 ClinVar，这些路由 404，因此对应入口已隐藏。
+- **未使用旧卡片文件**：`pcmBtn.json`、`ped2Btn.json`、`civicBtn.json`、`nciGdcBtn.json`、`survivorBtn.json` 已不在 `index.json` 引用（保留原文件，未被 UI 加载；如需彻底清理可删除）。
+
+### 11.4 验证结果
+
+- **首页**（Puppeteer，真实鼠标点击）：`/?` 卡片列表不再出现 GenomePaint/Expression rank；`Featured Datasets` 显示 `ClinVar`；无 4xx/5xx 请求（仅 favicon.ico 404，历史存在，不影响功能）。
+- **完整用户流程**：`/` → 点击 `ClinVar` → 在弹层搜索框输入 `TP53` → 点结果 `TP53` → 弹层渲染 `2000 variants`、蛋白域与突变统计 → 点击 `Run Result from URL` → 新标签页 URL 为 `/?genome=hg38&gene=TP53&mds3=ClinVar` → 页面渲染 TP53 蛋白视图/突变标签，无 `invalid dsname`、无 404、无 console error。
+- **hg19**：`/?genome=hg19&gene=TP53&mds3=ClinVar` 正常渲染 ClinVar 变异与蛋白区域。
+- **全部可见 appcard 示例（47 个）**：第二轮严格探测中除 `genomepaint#0/#2`（`/mdssvcnv` 404）与 `exprank#0`（`/mdsexpressionrank` 404）外，其余 44 个全部 200 且 `noData=0`、无失效卡片/无效数据集；这三项已随整卡/ppcall 隐藏。覆盖：bigwig#1/#2、bedj#0..#8、ai(Allelic imbalance)、pgv#0、lollipop#0/#2..#6、BCF#0/#1、junction#0、tklist#0、arc#0、genefusion#1/#2、bam#0..#5、LD#0、tkFeatures#0..#4、fusioneditor#1、2dmaf#1、study#1、mavb#1、databrowser#1、disco#1。
+- **BAM indel**：下载 wasm 后重新请求 `wrong_indel.bam` 复杂变异示例，服务端日志出现 wasm 运行成功记录，无新 `indel ENOENT`。
+- **卡片 JSON 校验**：`front/public/cards/*.json` 全部可被 `json.load` 解析；`index.json` 引用的卡片文件均存在。
+- 说明：`appcard=ai` 会因 `findIndex` 子串匹配先命中 `GenomePaint`（"GENOMEPAINT" 含 "AI"），测试/书签需用 `appcard=Allelic%20imbalance`；`element < 0` 将 index 0 视为未找到（index 0 是 Use Cases nestedCard，不影响使用）。
+
+### 11.5 遗留与注意事项
+
+- `../tp` 原先按只读约束未写入；2026-12-18 后续按用户明确要求，已将 `tp-local/proteinpaint_demo` 中缺失的 71 个演示文件及索引移动到 `../tp/proteinpaint_demo`（现共 81 个文件，与 `tp-local` 其余已硬链接的目录内容保持独立），`tp-local/proteinpaint_demo` 改为符号链接指向 `../../tp/proteinpaint_demo`。`rust/target/wasm` 等构建产物仍在 `proteinpaintbrowser` 内。
+- 没有本地数据的官方数据集入口已按决策替换为本地 `ClinVar`；被隐藏的卡片无法在首页点击，但直接 URL 仍可能访问旧路由 404。
+- `rust/target/release` 原生二进制未构建，目前依赖 wasm 覆盖已使用的分析（indel 已验证；其余 wasm 已就位）。
+- `favicon.ico` 404 为服务端未提供 favicon，不影响功能。
+- 启动时 `serverconfig.json` 仍需保持 `whiteListPaths: ["proteinpaint_demo"]` 与 `tpmasterdir: "tp-local"`；如改用 `PP_TPMASTERDIR` 覆盖，需确保新目录也包含 `proteinpaint_demo`（当前 `tp-local/proteinpaint_demo` 已符号链接到 `../tp/proteinpaint_demo`）。
+
+---
+
+## 12. 性能与依赖优化（2026-12-18 第二轮）
+
+原则：不改变现有接口、路由语义和页面行为，只做可验证的增量优化；核心运行时依赖不做“等价替换”以免引入兼容风险。
+
+### 12.1 代码层优化
+
+- **静态资源压缩修复（已实施）**：原 `server/src/app.middlewares.js` 中 `compression()` 注册在 `express.static` 之后，导致静态 JS/CSS 未经任何压缩直接下发。现将 `compression()` 移到 static 之前（仍在 `basicAuth` 之后），并完善 filter：
+  - `req.path === '/termdb/matrix'` 跳过：该路由内部用 `pipeline(jsonStream, createGzip(), res)` 自行压缩；
+  - `req.headers.range` 跳过：静态 Range 请求以及 BAM/VCF 切片等必须保持精确字节偏移，返回未压缩的分片（已实测 `206 Partial Content` + `Content-Range`）；
+  - 其他请求沿用 `compression.filter`（JSON API 自动 gzip/br）。
+- **缓存策略保持**：带 hash 的 chunk 仍返回 `Cache-Control: public, max-age=31536000, immutable`，入口 `/bin/proteinpaint.js` 返回 `Cache-control: no-cache`，不改变已有行为。
+- **未改动的构建/代码项（收益有限或风险偏高）**：
+  - 客户端生产 source map 仍开启（约 20MB `.map`，浏览器默认不加载，仅在打开 DevTools 时请求）；若追求部署体积可后续加环境变量关闭，但不影响运行时性能。
+  - `front` 的 webpack 构建与 `client` 测试链路中的 webpack/Babel 仍被测试/打包脚本使用，不宜贸然移除。
+  - 前端 namespace import 的 tree-shaking、按 genome 懒加载等属于结构性改造，未在本轮实施。
+
+### 12.2 依赖清理（已实施并同步 `package-lock.json`）
+
+- 完全无源码/配置引用的依赖已删除（共 10 个包条目）：
+  - `server`：`node-watch`、`tiny-async-pool`、`deep-object-diff`、`express-session`、`@types/express-session`；
+  - `client`：`read-cache`、`webpack-node-externals`、`ol-ext`、`@types/ol-ext`；
+  - `front`：`webpack-node-externals`。
+- `@types/express` 从 `server` 的 `dependencies` 移入 `devDependencies`（仅类型声明）。
+- 同步方式：根目录执行 `npm install --package-lock-only --ignore-scripts --offline --no-audit --no-fund`；已验证 lock 中无上述包条目且 JSON 可解析。本地旧 `node_modules` 未执行 prune（不影响运行），干净环境 `npm ci` 起会按新 lock 安装精简后的依赖。
+- 保留项说明：`normalize.css` 被 `client/generateScopedCss.js` 引用；`puppeteer`、webpack/Babel、`style-loader` 等属于测试或 dev 构建链路；`ol-ext` 的专用 CSS loader 分支仍保留在 `esbuild.config.mjs`，但运行时已无引用该样式表的入口。
+
+### 12.3 包替换评估结论（是否换用更优包）
+
+| 当前包 | 用途/特征 | 可选替代 | 结论与原因 |
+| --- | --- | --- | --- |
+| Express 5 | 整个 server 的路由/中间件框架 | Fastify / Hono / Koa | **保留**。全量路由与中间件深度耦合，替换需重写路由注册、错误处理、参数校验，功能风险高，性能收益不明确。 |
+| compression | 动态 gzip/br 响应压缩 | Nginx/CDN 预压缩、自己用 zlib | **保留**。已用标准中间件在正确位置开启；再上 Nginx 属于部署层优化，当前单机直连收益有限。 |
+| ky | 服务端 HTTP 客户端，含 retry/hooks/超时 | 原生 `fetch` + 手写重试 | **保留**。原生 fetch 无重试/Retry-After/hooks 语义，替换需重新实现且易引入细微行为差异。 |
+| body-parser / cookie-parser | 请求体与 Cookie 解析 | 原生解析 | **保留**。体量很小，且 server 还用了自定义 `text` parser 与 `secure-json-parse`，替换收益低。 |
+| better-sqlite3 | 同步 SQLite 访问 | Node 24 内置 `node:sqlite`、sql.js | **保留**。内置 API 仍偏实验/能力不完全等价，`sql.js` 内存模式与性能不可比；以稳定性优先。 |
+| skia-canvas | 服务端 Canvas 渲染 | `@napi-rs/canvas` / `canvas` | **保留**。字体、SVG/绘图输出细节存在差异，替换需完整视觉回归；当前未发现渲染瓶颈。 |
+| highlight.js | 代码高亮 | Shiki / Prism | **保留**。已用 `lib/core` 按需注册语言，体积可控；Shiki 更重且 API 不同。 |
+| ol / d3 / three | 前端地图、可视化与 3D | 无直接等价替代 | **保留**。属于功能内核，替换都是以重写为代价的高风险变更。 |
+| hyparquet / partjson | Parquet 与 JSON 压缩解析 | parquet-wasm 等 | **保留**。均为按需动态加载，替换涉及数据格式兼容性与包体/性能权衡。 |
+| jspdf / svg2pdf.js / html-to-image / driver.js | 导出 PDF/图片与引导交互 | 其他导出库 | **保留**。均为按需动态 import，不占首屏主包；替换收益低。 |
+
+小结：没有发现“可低风险直接替换且明显更优”的核心运行时包；本轮的主要可落地收益来自压缩中间件位置修正与无用依赖清理。若后续有部署层需求，优先考虑反向代理统一做 HTTP 缓存/预压缩，而不是替换应用内依赖。
+
+### 12.4 构建与验证结果
+
+- **重建**：在 `server` 目录执行 `./build.sh` 成功（需 `cwd=server`，且 PATH 包含 `.runtime/bin`），重新生成 `server/src/app.js`。
+- **静态压缩**：`GET /bin/proteinpaint.js` 返回 `Content-Encoding: br`（客户端支持 br）或 `gzip`；体积从 1,141,047 字节降至 gzip 334,760 / br 331,578 字节（约 -71%）；hash chunk 从 577,870 字节降至 gzip 143,184 / br 142,297 字节（约 -75%），且 `Cache-Control: public, max-age=31536000, immutable` 仍正确。
+- **Range 保护**：带 `Range: bytes=0-99` 请求返回 `206 Partial Content`、`Content-Range: bytes 0-99/1141047`、`Content-Length: 100`，无 `Content-Encoding`。
+- **API 压缩**：`/genomes` 返回 `Content-Encoding: gzip` 且 JSON 正常。
+- **功能回归**：`./healthcheck.sh` 通过；`/?genome=hg38&gene=TP53&mds3=ClinVar`、`/?appcard=Allelic%20imbalance` 均正常渲染；完整首页点击流程（ClinVar → 搜 TP53 → 选结果 → Run Result from URL）通过，无 `invalid dsname`、无新 console error（仅既有 favicon.ico 404）。

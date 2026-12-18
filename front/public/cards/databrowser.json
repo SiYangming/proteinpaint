@@ -226,6 +226,7 @@
     },
     {
       "label": "Survivorship Study",
+            "hidden": true,
       "runargs": {
         "noheader": true,
         "nobox": true,
@@ -254,6 +255,7 @@
     },
     {
       "label": "MSigDB",
+            "hidden": true,
       "runargs": {
         "noheader": true,
         "nobox": true,

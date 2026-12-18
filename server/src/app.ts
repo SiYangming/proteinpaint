@@ -59,6 +59,19 @@ export async function launch() {
 		console.log('setting app middlewares ...')
 		const app = express()
 		app.disable('x-powered-by')
+		// Express 5 defaults to the "simple" query parser and makes req.query a prototype getter that
+		// reparses the query string on every read; restore the Express 4 behavior this app relies on,
+		// where req.query is one memoized object that middlewares may decode and merge req.body into
+		app.set('query parser', 'extended')
+		app.use((req, res, next) => {
+			Object.defineProperty(req, 'query', {
+				value: req.query,
+				writable: true,
+				configurable: true,
+				enumerable: true
+			})
+			next()
+		})
 
 		const routes = await Promise.all(routeFiles)
 		// only the presence of a server-wide credential is passed, not the credentials
