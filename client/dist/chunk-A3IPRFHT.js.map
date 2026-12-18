@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../src/block.lazyload.js"],
+  "sourcesContent": ["let Block\n\n/*\nFIXME\nblockinit should be merged here\n\nonly for launching browser view\nbut not gene view\n\ngene view requires blockinit, which is async and do not return promise/block, thus breaking lazyload\n*/\n\nexport default async function blocklazyload(arg) {\n\tif (!Block) {\n\t\tconst b = await import('./block')\n\t\tBlock = b.Block\n\t}\n\treturn new Block(arg)\n\n\t/*return new Promise( (resolve, reject) => {\n\n\t\tif(Block) {\n\t\t\tconst block=new Block(arg)\n\t\t\tresolve(block)\n\t\t\treturn\n\t\t}\n\t\trequire.ensure([],()=>{\n\t\t\tBlock=require('./block').Block\n\t\t\tconst block=new Block(arg)\n\t\t\tresolve(block)\n\t\t})\n\t})*/\n}\n"],
+  "mappings": ";AAAA,IAAI;AAYJ,eAAO,cAAqC,KAAK;AAChD,MAAI,CAAC,OAAO;AACX,UAAM,IAAI,MAAM,OAAO,qBAAS;AAChC,YAAQ,EAAE;AAAA,EACX;AACA,SAAO,IAAI,MAAM,GAAG;AAerB;",
+  "names": []
+}

@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../filter/tvs.dtsnvindel.js"],
+  "sourcesContent": ["import { handler as _handler } from './tvs.dt.js'\n\n/*\nTVS handler for dtsnvindel term\n*/\n\nexport const handler = Object.assign({}, _handler, { type: 'dtsnvindel' })\n"],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;AAMO,IAAMA,WAAU,OAAO,OAAO,CAAC,GAAG,SAAU,EAAE,MAAM,aAAa,CAAC;",
+  "names": ["handler"]
+}

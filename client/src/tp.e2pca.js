@@ -1,5 +1,4 @@
 import * as client from './client'
-import { getTpFileText } from '#common/tpFile'
 
 /*
 to call e2pca plots from study view
@@ -33,7 +32,7 @@ export default function (cohort, folder) {
 		const toprow = holder.append('div').style('margin', '20px')
 
 		// not cached, since a data file may be large
-		getTpFileText(obj.vectorfile).then(data => {
+		client.dofetch2('textfile', { method: 'POST', body: { file: obj.vectorfile } }).then(data => {
 			if (data.error) {
 				client.sayerror(holder, 'Error getting vector file: ' + data.error)
 				return

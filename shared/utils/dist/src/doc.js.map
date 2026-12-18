@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../../src/doc.ts"],
+  "sourcesContent": ["export type TypeTester = (t: any) => boolean\n\nexport type DocArg = {\n\ttype: string\n\ttest: TypeTester\n}\n\nexport const test = {} as any\n\nexport function doc(opts: DocArg) {\n\tif (opts.type in test) throw `test['${opts.type}'] already exists`\n\ttest[opts.type] = opts.test\n}\n"],
+  "mappings": "AAOO,MAAM,OAAO,CAAC;AAEd,SAAS,IAAI,MAAc;AACjC,MAAI,KAAK,QAAQ,KAAM,OAAM,SAAS,KAAK,IAAI;AAC/C,OAAK,KAAK,IAAI,IAAI,KAAK;AACxB;",
+  "names": []
+}

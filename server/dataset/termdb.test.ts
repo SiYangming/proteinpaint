@@ -60,14 +60,7 @@ const mafFilter = {
 
 // export a function to allow reuse of this dataset without causing conflicts
 // for the different use cases in runtime/tests
-/*
-	name: optional, the name of the folder of the data files of this dataset, under <tp>/files/hg38/. The
-	  default is "TermdbTest". A dataset that reuses this one with other settings, such as protected.test.ts,
-	  gives the name of its own copy of the folder, so that no file is declared by both datasets.
-	  Only a string is used: the server calls this function with other arguments.
-*/
-export default function (name?: unknown): Mds3 {
-	const dir = `files/hg38/${typeof name == 'string' && /^[A-Za-z0-9_-]+$/.test(name) ? name : 'TermdbTest'}`
+export default function (): Mds3 {
 	return {
 		isMds3: true,
 		isSupportedChartOverride: {
@@ -103,7 +96,7 @@ export default function (name?: unknown): Mds3 {
 				}
 			},
 			db: {
-				file: `${dir}/db`
+				file: 'files/hg38/TermdbTest/db'
 			},
 
 			termdb: {
@@ -312,7 +305,7 @@ export default function (name?: unknown): Mds3 {
 									points reflects how similar their gene expression profiles are.',
 						descriptionShort: 'transcriptome t-SNE plot',
 						dimension: 2,
-						file: `${dir}/tsne.txt`,
+						file: 'files/hg38/TermdbTest/tsne.txt',
 						colorTW: { id: 'diaggrp' },
 						shapeTW: { id: 'sex' }
 					}
@@ -322,13 +315,10 @@ export default function (name?: unknown): Mds3 {
 				plots: [
 					{
 						name: 'Matrix plot',
-						file: `${dir}/TermdbTest_matrix.json`
+						file: 'files/hg38/TermdbTest/TermdbTest_matrix.json'
 					}
 				]
-			},
-			// a saved session file in these folders may be requested by its path; a session file of the second
-			// folder is sent without the login of a dataset that requires one
-			massSessionDirs: [{ dir: `${dir}/sessions` }, { dir: `${dir}/openSessions`, skipLogin: true }]
+			}
 		},
 		variant2samples: {
 			variantkey: 'ssm_id', // required, tells client to return ssm_id for identifying variants
@@ -382,7 +372,7 @@ export default function (name?: unknown): Mds3 {
 			snvindel: {
 				forTrack: true,
 				byrange: {
-					bcffile: `${dir}/TermdbTest.bcf.gz`,
+					bcffile: 'files/hg38/TermdbTest/TermdbTest.bcf.gz',
 					infoFields: [
 						{
 							name: 'Clinical Significance',
@@ -413,7 +403,7 @@ export default function (name?: unknown): Mds3 {
 			},
 			svfusion: {
 				byrange: {
-					file: `${dir}/TermdbTest_Fusion.gz`
+					file: 'files/hg38/TermdbTest/TermdbTest_Fusion.gz'
 				},
 				dtLst: [2, 5]
 			},
@@ -421,14 +411,14 @@ export default function (name?: unknown): Mds3 {
 				// cnv values in this ds are log2 ratios (diploid baseline 0); declared explicitly so
 				// GRIN2 classifies gain/loss with baseline-0 semantics. Absent => same default.
 				type: 'log2ratio',
-				file: `${dir}/TermdbTest_CNV_gene.gz`
+				file: 'files/hg38/TermdbTest/TermdbTest_CNV_gene.gz'
 			},
 			itd: {
-				file: `${dir}/TermdbTest_ITD.gz`
+				file: 'files/hg38/TermdbTest/TermdbTest_ITD.gz'
 			},
 			singleSampleMutation: {
 				sample_id_key: 'sample_id',
-				folder: `${dir}/mutationpersample/`
+				folder: 'files/hg38/TermdbTest/mutationpersample/'
 			},
 			singleSampleGenomeQuantification: {
 				// to show genome-wide quantification plot for a sample
@@ -438,7 +428,7 @@ export default function (name?: unknown): Mds3 {
 					min: -1.2,
 					max: 1.2,
 					sample_id_key: 'sample_id',
-					folder: `${dir}/methylationArrayNormalSubtracted_bins/`, // binned data, not probe-level
+					folder: 'files/hg38/TermdbTest/methylationArrayNormalSubtracted_bins/', // binned data, not probe-level
 					positiveColor: '#a35069',
 					negativeColor: '#5051a3',
 					singleSampleGbtk: 'methylationProbeSignal'
@@ -450,32 +440,32 @@ export default function (name?: unknown): Mds3 {
 					min: -1.2,
 					max: 1.2,
 					sample_id_key: 'sample_id',
-					folder: `${dir}/methylationArrayNormalSubtracted/` // probe-level data, only for locus view as genome browser track
+					folder: 'files/hg38/TermdbTest/methylationArrayNormalSubtracted/' // probe-level data, only for locus view as genome browser track
 					// each file is 1.gz and 1.gz.tbi, bedgraph format
 				}
 			},
 			geneExpression: {
-				file: `${dir}/rnaseq/TermdbTest.fpkm.matrix.new.h5`,
+				file: 'files/hg38/TermdbTest/rnaseq/TermdbTest.fpkm.matrix.new.h5',
 				unit: 'FPKM'
 			},
 			isoformExpression: {
-				file: `${dir}/rnaseq/TermdbTest.isoform.tpm.h5`,
+				file: 'files/hg38/TermdbTest/rnaseq/TermdbTest.isoform.tpm.h5',
 				unit: 'TPM'
 			},
 			ssGSEA: {
-				file: `${dir}/rnaseq/TermdbTest.ssgsea.h5`
+				file: 'files/hg38/TermdbTest/rnaseq/TermdbTest.ssgsea.h5'
 			},
 			dnaMethylation: {
-				file: `${dir}/dnaMeth.h5`,
+				file: 'files/hg38/TermdbTest/dnaMeth.h5',
 				unit: 'Average Beta Value',
 				promoter: {
-					file: `${dir}/dnaMethPromoterMvalue.h5`,
+					file: 'files/hg38/TermdbTest/dnaMethPromoterMvalue.h5',
 					unit: 'M-value'
 				}
 			},
 			topVariablyExpressedGenes: {},
 			rnaseqGeneCount: {
-				file: `${dir}/rnaseq/TermdbTest.geneCounts.new.h5`
+				file: 'files/hg38/TermdbTest/rnaseq/TermdbTest.geneCounts.new.h5'
 			},
 			singleCell: {
 				samples: {
@@ -487,7 +477,7 @@ export default function (name?: unknown): Mds3 {
 					plots: [
 						{
 							name: 'UMAP',
-							folder: `${dir}/scrna/umap`,
+							folder: 'files/hg38/TermdbTest/scrna/umap',
 							fileSuffix: '_umap.txt',
 							colorColumns: [
 								{
@@ -506,7 +496,7 @@ export default function (name?: unknown): Mds3 {
 					]
 				},
 				geneExpression: {
-					folder: `${dir}/scrna/geneExpHdf5`
+					folder: 'files/hg38/TermdbTest/scrna/geneExpHdf5'
 				}
 			},
 			// w2 plot. folder: spatial images, one per subfolder of the sample's
@@ -514,8 +504,8 @@ export default function (name?: unknown): Mds3 {
 			// *FileSuffix fields. wsiFolder: plain whole-slide images, laid out as
 			// wsiFolder/<sample>/<imageName>/<slide file>
 			w2: {
-				folder: `${dir}/spatial`,
-				wsiFolder: `${dir}/wsimages`,
+				folder: 'files/hg38/TermdbTest/spatial',
+				wsiFolder: 'files/hg38/TermdbTest/wsimages',
 				// .ome.tif extension is required for the JPEG-2000 OME-TIFF reader
 				// in wsi_tile.py open_slide() to engage
 				tiffFileSuffix: 'morphology.ome.tif',
@@ -525,14 +515,14 @@ export default function (name?: unknown): Mds3 {
 				spatialDataFileSuffix: 'spatial.h5ad',
 				// sequence-based (Visium) images share the folder: an image folder holding a
 				// png + h5ad but no .ome.tif (image2) is Visium; one with a .ome.tif (image1) is image-based
-				sequenceFolder: `${dir}/spatial`,
+				sequenceFolder: 'files/hg38/TermdbTest/spatial',
 				sequenceImageSuffix: 'tissue_lowres_image.png',
 				// default viewer settings, overridable in the burger menu
 				cellTypes: true,
 				annotationLevel: 1
 			},
 			trackLst: {
-				jsonFile: `${dir}/trackLst/facet.json`,
+				jsonFile: 'files/hg38/TermdbTest/trackLst/facet.json',
 				facetTwLst: [{ id: 'diaggrp' }, { id: 'agedx' }],
 				activeTracks: ['bw 1', 'bed 1']
 			}

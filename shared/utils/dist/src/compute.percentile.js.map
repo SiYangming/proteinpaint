@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../../src/compute.percentile.ts"],
+  "sourcesContent": ["// compute the percentile value from an array of values\n// sorted parameter allows to skip sorting if array is pre-sorted\n// source: https://www.dummies.com/article/academics-the-arts/math/statistics/how-to-calculate-percentiles-in-statistics-169783/\nexport default function computePercentile(values, percentile, sorted = false) {\n\tif (!sorted) values.sort((a, b) => a - b)\n\tconst index = Math.abs((percentile / 100) * values.length - 1)\n\tconst value = Number.isInteger(index) ? (values[index] + values[index + 1]) / 2 : values[Math.ceil(index)]\n\treturn value\n}\n"],
+  "mappings": "AAGe,SAAR,kBAAmC,QAAQ,YAAY,SAAS,OAAO;AAC7E,MAAI,CAAC,OAAQ,QAAO,KAAK,CAAC,GAAG,MAAM,IAAI,CAAC;AACxC,QAAM,QAAQ,KAAK,IAAK,aAAa,MAAO,OAAO,SAAS,CAAC;AAC7D,QAAM,QAAQ,OAAO,UAAU,KAAK,KAAK,OAAO,KAAK,IAAI,OAAO,QAAQ,CAAC,KAAK,IAAI,OAAO,KAAK,KAAK,KAAK,CAAC;AACzG,SAAO;AACR;",
+  "names": []
+}

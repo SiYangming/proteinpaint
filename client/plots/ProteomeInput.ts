@@ -6,7 +6,6 @@ import { TermTypeGroups } from '#shared/common.js'
 import { getDefaultVolcanoSettings } from './volcano/settings/defaults.ts'
 import { getDefaultGseaSettings } from './gsea/settings/defaults.ts'
 import { dofetch3 } from '#common/dofetch'
-import { getTpFileImage } from '#common/tpFile'
 import { PROTEOME_DAP, type ProteomeDetails, type DataQualityFigure } from '#types'
 import { importPlot } from '#plots/importPlot.js'
 import { axisBottom, axisLeft, scaleLinear } from 'd3'
@@ -21,9 +20,6 @@ around it). The expanded volcano tile hosts the full differential analysis (volc
 child plot (parentId = this plot), so it lives inside the tile instead of its own sandbox. The
 protein tools' plots open as new charts below, so this tool grid stays available.
 */
-
-/** the dataset of the figure files */
-type FigureDataset = { genome: string; dslabel: string }
 
 type InputTool = {
 	key: string
@@ -100,8 +96,6 @@ export class ProteomeInput extends PlotBase implements RxComponent {
 		// the tile shows only when the dataset enables data quality
 		const dq = state.termdbConfig?.queries?.proteome?.dataQuality
 		const qcFigures: DataQualityFigure[] = cohortConfig?.qcFigures || []
-		// the dataset of the figure files
-		const ds: FigureDataset = { genome: this.app.vocabApi.vocab.genome, dslabel: this.app.vocabApi.vocab.dslabel }
 		this.tools = [
 			{
 				key: 'volcano',
@@ -142,7 +136,7 @@ export class ProteomeInput extends PlotBase implements RxComponent {
 				isVisible: () => !!dq,
 				hasData: () => qcFigures.length > 0,
 				noDataNote: 'No data quality figures have been provided for this sample set yet',
-				face: holder => renderQcFace(holder, qcFigures, ds),
+				face: holder => renderQcFace(holder, qcFigures),
 				expanded: holder => {
 					if (dq.description)
 						holder
@@ -151,7 +145,7 @@ export class ProteomeInput extends PlotBase implements RxComponent {
 							.style('margin-bottom', '12px')
 							.style('color', '#555')
 							.text(dq.description)
-					renderQcFigures(holder, qcFigures, QC_FIGURE_W, ds)
+					renderQcFigures(holder, qcFigures, QC_FIGURE_W)
 				}
 			}
 		]
@@ -721,7 +715,7 @@ function toolGlyph(holder: any, kind: 'violin' | 'scatter' | 'cluster', hint: st
 }
 
 /** data quality face: up to QC_THUMBS figure thumbnails in a 2-column grid + the figure count */
-function renderQcFace(holder: any, figures: DataQualityFigure[], ds: FigureDataset) {
+function renderQcFace(holder: any, figures: DataQualityFigure[]) {
 	const grid = holder
 		.append('div')
 		.style('display', 'grid')
@@ -738,7 +732,7 @@ function renderQcFace(holder: any, figures: DataQualityFigure[], ds: FigureDatas
 			.style('align-items', 'center')
 			.style('justify-content', 'center')
 			.style('border', '1px solid #f3f4f6')
-		loadQcFigure(cell, fig, ds, '100%')
+		loadQcFigure(cell, fig, '100%')
 	}
 	holder
 		.append('div')
@@ -749,22 +743,22 @@ function renderQcFace(holder: any, figures: DataQualityFigure[], ds: FigureDatas
 }
 
 /** the figures of one sample set as a wrapping grid of captioned images, each `width` px wide */
-function renderQcFigures(holder: any, figures: DataQualityFigure[], width: number, ds: FigureDataset) {
+function renderQcFigures(holder: any, figures: DataQualityFigure[], width: number) {
 	const grid = holder.append('div').style('display', 'flex').style('flex-wrap', 'wrap').style('gap', '16px')
 	for (const fig of figures) {
 		const cell = grid.append('div').style('width', `${width}px`)
 		cell.append('div').style('font-size', '0.9em').style('margin-bottom', '4px').text(fig.title)
-		loadQcFigure(cell.append('div'), fig, ds)
+		loadQcFigure(cell.append('div'), fig)
 	}
 }
 
-/** load one figure of the dataset into holder; each figure loads on its own, so one
+/** load one figure into holder through the img route; each figure loads on its own, so one
  *  missing file only blanks its own cell */
-function loadQcFigure(holder: any, fig: DataQualityFigure, ds: FigureDataset, maxHeight?: string) {
+function loadQcFigure(holder: any, fig: DataQualityFigure, maxHeight?: string) {
 	holder.style('color', '#888').style('font-size', '0.85em').text('Loading…')
-	getTpFileImage({ by: 'dsPath', ...ds, file: fig.file })
-		.then(img => {
-			if (img.kind != 'image') throw img.error
+	dofetch3(`img?file=${encodeURIComponent(fig.file)}`)
+		.then((img: any) => {
+			if (!img || img.error) throw img?.error || 'no image'
 			holder
 				.text('')
 				.append('img')
@@ -774,7 +768,7 @@ function loadQcFigure(holder: any, fig: DataQualityFigure, ds: FigureDataset, ma
 				.style('max-height', maxHeight || null)
 		})
 		.catch((e: any) => {
-			// log the error, don't show it
+			// the img route's error names the server file path; log it, don't show it
 			console.error('dataQuality figure', fig.file, e)
 			holder.text('Figure not available')
 		})

@@ -1,0 +1,95 @@
+{
+  "debugmode": false,
+  "defaultgenome": "hg38",
+  "genomes": [
+    {
+      "name": "hg38",
+      "species": "human",
+      "file": "./genome/hg38.js",
+      "datasets": [],
+      "nosnp": true,
+      "nohicenzyme": true,
+      "nohicdomain": true,
+      "updateAttr": [
+        ["defaultcoord", {"chr": "chr17", "start": 7600000, "stop": 7750000, "gene": "TP53"}],
+        ["majorchr", "chr17\t83257441"],
+        ["minorchr", ""],
+        ["tracks", [
+          {
+            "__isgene": true,
+            "translatecoding": true,
+            "file": "anno/refGene.hg38.gz",
+            "type": "bedj",
+            "name": "RefGene",
+            "stackheight": 16,
+            "stackspace": 1,
+            "vpad": 4,
+            "color": "#1D591D"
+          }
+        ]],
+        ["proteindomain", null],
+        ["repeatmasker", null],
+        ["fimo_motif", null],
+        ["termdbs", null]
+      ]
+    },
+    {
+      "name": "hg19",
+      "species": "human",
+      "file": "./genome/hg19.js",
+      "datasets": [],
+      "nosnp": true,
+      "nohicenzyme": true,
+      "nohicdomain": true,
+      "updateAttr": [
+        ["defaultcoord", {"chr": "chr17", "start": 7540000, "stop": 7690000, "gene": "TP53"}],
+        ["majorchr", "chr17\t81195210"],
+        ["minorchr", ""],
+        ["tracks", [
+          {
+            "__isgene": true,
+            "translatecoding": true,
+            "file": "anno/refGene.hg19.gz",
+            "type": "bedj",
+            "name": "RefGene",
+            "stackheight": 16,
+            "stackspace": 1,
+            "vpad": 4,
+            "color": "#1D591D"
+          }
+        ]],
+        ["proteindomain", null],
+        ["repeatmasker", null],
+        ["fimo_motif", null]
+      ]
+    },
+    {
+      "name": "OsIRGSP1058",
+      "species": "rice",
+      "file": "./genome/OsIRGSP1058.js",
+      "datasets": [],
+      "nosnp": true,
+      "nohicenzyme": true,
+      "nohicdomain": true,
+      "updateAttr": [
+        ["defaultcoord", {"chr": "chr1", "start": 1, "stop": 150000}],
+        ["majorchr", "chr1\t43270923"],
+        ["minorchr", ""],
+        ["proteindomain", null],
+        ["fimo_motif", null],
+        ["termdbs", null]
+      ]
+    }
+  ],
+  "tpmasterdir": "data/tp",
+  "cachedir": "cache",
+  "URL": "http://localhost:3456",
+  "port": 3456,
+  "backend_only": false,
+  "allow_env_overrides": true,
+  "allowedEmbedders": ["*"],
+  "ssl": false,
+  "features": {
+    "disableFileCache": true
+  }
+}

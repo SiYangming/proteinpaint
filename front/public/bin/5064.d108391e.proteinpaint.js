@@ -1,0 +1,2 @@
+"use strict";(self.ppJsonp=self.ppJsonp||[]).push([[5064],{5064(e,p,n){n.r(p);var s=new CSSStyleSheet;s.replaceSync("\n\n\n.sjpp-plus-button, .sjpp-dshandleholder {\n    border-radius: 4px;\n}\n\n"),document.adoptedStyleSheets.push(s)}}]);
+//# sourceMappingURL=5064.d108391e.proteinpaint.js.map

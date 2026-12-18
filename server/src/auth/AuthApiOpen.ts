@@ -1,5 +1,4 @@
 import { type AuthInterface } from '../auth.ts'
-import { getTpFileMiddleware } from './tpFile.ts'
 
 // will be used when there is no active serverconfig.dsCredentials entry;
 // use a literal object to represent a singleton instance, as there are no
@@ -12,9 +11,7 @@ export const AuthApiOpen: AuthInterface = {
 	routeMiddlewares: Object.freeze({
 		termdb: (req, res, next) => next(),
 		samples: (req, res, next) => next(),
-		minSampleSize: (req, res, next) => next(),
-		// no dataset requires a login; the route still runs its other checks
-		tpFile: getTpFileMiddleware()
+		minSampleSize: (req, res, next) => next()
 	}),
 
 	maySetAuthRoutes(app) {

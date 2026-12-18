@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../src/style.gdc.css"],
+  "sourcesContent": ["\n\t\t\t\tconst styles = new CSSStyleSheet();\n\t\t\t\tstyles.replaceSync(`\n\n\n.sjpp-plus-button, .sjpp-dshandleholder {\n    border-radius: 4px;\n}\n\n`);\n\t\t\t\tdocument.adoptedStyleSheets.push(styles);\n\t\t\t\t"],
+  "mappings": ";AACI,IAAM,SAAS,IAAI,cAAc;AACjC,OAAO,YAAY;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA,CAOtB;AACG,SAAS,mBAAmB,KAAK,MAAM;",
+  "names": []
+}

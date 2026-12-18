@@ -1,7 +1,6 @@
 import { getCompInit, copyMerge } from '../rx/index.js'
 import { scaleLinear as d3Linear } from 'd3-scale'
 import { dofetch3 } from '#common/dofetch'
-import { getTpFileImage } from '#common/tpFile'
 import { getColors } from '#shared/common.js'
 import { controlsInit } from './controls'
 import { downloadSingleSVG } from '#common/svg.download'
@@ -568,9 +567,7 @@ class singleCellPlot {
 	async renderImage() {
 		const sample = this.state.config.sample || this.samples[0].sample
 		const i = this.state.termdbConfig.queries.singleCell.images
-		const { genome, dslabel } = this.state.vocab
-		const file = `${i.folder}${i.folder.endsWith('/') ? '' : '/'}${sample}/${i.fileName}`
-		const result = await getTpFileImage({ by: 'dsPath', genome, dslabel, file })
+		const result = await dofetch3(`img?file=${i.folder}${i.folder.endsWith('/') ? '' : '/'}${sample}/${i.fileName}`)
 		if (!result.src || result.error) {
 			sayerror(this.dom.plotsDiv, 'Cannot load image: ' + (result.error || ''))
 			return

@@ -1,0 +1,146 @@
+{
+  "limit_bytes": 52428800,
+  "groups": {
+    "hg38": {
+      "window": {
+        "chrom": "chr17",
+        "start": 7600000,
+        "end": 7750000,
+        "chromosome_length": 83257441
+      },
+      "database": {
+        "genes": 20,
+        "isoforms": 155,
+        "counts": {
+          "genes": 155,
+          "genealias": 25,
+          "refseq2ensembl": 32,
+          "gene2coord": 19,
+          "gene2canonicalisoform": 19,
+          "buildDate": 1,
+          "codingGenes": 19
+        }
+      },
+      "track_rows": {
+        "RefGene": 48
+      }
+    },
+    "hg19": {
+      "window": {
+        "chrom": "chr17",
+        "start": 7540000,
+        "end": 7690000,
+        "chromosome_length": 81195210
+      },
+      "database": {
+        "genes": 7,
+        "isoforms": 72,
+        "counts": {
+          "genes": 72,
+          "genealias": 11,
+          "gene2coord": 6,
+          "buildDate": 1
+        }
+      },
+      "track_rows": {
+        "RefGene": 25
+      }
+    },
+    "rice": {
+      "window": {
+        "chrom": "chr1",
+        "start": 1,
+        "end": 150000,
+        "chromosome_length": 43270923
+      },
+      "database": {
+        "genes": 25,
+        "isoforms": 29,
+        "counts": {
+          "genes": 29,
+          "genealias": 0,
+          "gene2coord": 25,
+          "buildDate": 1
+        }
+      },
+      "track_rows": {
+        "RefGene": 29
+      }
+    }
+  },
+  "total_bytes": 1339594,
+  "files": [
+    {
+      "path": "anno/genes.OsIRGSP1058.db",
+      "bytes": 49152
+    },
+    {
+      "path": "anno/genes.hg19.db",
+      "bytes": 118784
+    },
+    {
+      "path": "anno/genes.hg38.db",
+      "bytes": 212992
+    },
+    {
+      "path": "anno/refGene.OsIRGSP1058.gz",
+      "bytes": 2127
+    },
+    {
+      "path": "anno/refGene.OsIRGSP1058.gz.tbi",
+      "bytes": 143
+    },
+    {
+      "path": "anno/refGene.hg19.gz",
+      "bytes": 3097
+    },
+    {
+      "path": "anno/refGene.hg19.gz.tbi",
+      "bytes": 158
+    },
+    {
+      "path": "anno/refGene.hg38.gz",
+      "bytes": 4423
+    },
+    {
+      "path": "anno/refGene.hg38.gz.tbi",
+      "bytes": 164
+    },
+    {
+      "path": "genomes/OsIRGSP1058.gz",
+      "bytes": 203176
+    },
+    {
+      "path": "genomes/OsIRGSP1058.gz.fai",
+      "bytes": 22
+    },
+    {
+      "path": "genomes/OsIRGSP1058.gz.gzi",
+      "bytes": 10792
+    },
+    {
+      "path": "genomes/hg19.gz",
+      "bytes": 343124
+    },
+    {
+      "path": "genomes/hg19.gz.fai",
+      "bytes": 23
+    },
+    {
+      "path": "genomes/hg19.gz.gzi",
+      "bytes": 20232
+    },
+    {
+      "path": "genomes/hg38.gz",
+      "bytes": 350418
+    },
+    {
+      "path": "genomes/hg38.gz.fai",
+      "bytes": 23
+    },
+    {
+      "path": "genomes/hg38.gz.gzi",
+      "bytes": 20744
+    }
+  ]
+}

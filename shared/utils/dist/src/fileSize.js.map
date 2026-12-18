@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../../src/fileSize.ts"],
+  "sourcesContent": ["export function fileSize(v) {\n\tif (v > 1e9) return (v / 1e9).toFixed(2) + ' GB'\n\tif (v > 1e6) return (v / 1e6).toFixed(2) + ' MB'\n\tif (v > 1e3) return (v / 1e3).toFixed(2) + ' KB'\n\treturn v + ' Bytes'\n}\n"],
+  "mappings": "AAAO,SAAS,SAAS,GAAG;AAC3B,MAAI,IAAI,IAAK,SAAQ,IAAI,KAAK,QAAQ,CAAC,IAAI;AAC3C,MAAI,IAAI,IAAK,SAAQ,IAAI,KAAK,QAAQ,CAAC,IAAI;AAC3C,MAAI,IAAI,IAAK,SAAQ,IAAI,KAAK,QAAQ,CAAC,IAAI;AAC3C,SAAO,IAAI;AACZ;",
+  "names": []
+}

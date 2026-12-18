@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../plots/violin/settings/defaults.ts"],
+  "sourcesContent": ["import { plotColor } from '#shared/common.js'\nimport type { ViolinSettings } from './Settings'\nimport { defaultMaxPairwiseTestGroups } from '#shared/pairwiseTests.js'\n\nexport function getDefaultViolinSettings(app, overrides = {}): ViolinSettings {\n\tconst defaults = {\n\t\torientation: 'horizontal',\n\t\trowlabelw: 250,\n\t\tbrushRange: null, //object with start and end if there is a brush selection\n\t\tsvgw: 500, // span length of a plot/svg, not including margin\n\t\tdatasymbol: 'rug',\n\t\tradius: 10,\n\t\taxisHeight: 60,\n\t\trightMargin: 50,\n\t\tlines: [],\n\t\tisLogScale: false, // false: linear scale, true: log scale\n\t\trowSpace: 10,\n\t\tmedianLength: 7,\n\t\tmedianColor: '#FF0000',\n\t\tmedianThickness: 3,\n\t\tticks: 15,\n\t\tdefaultColor: plotColor,\n\t\tmethod: 0,\n\t\torderByMedian: false,\n\t\tshowStats: true,\n\t\tshowAssociationTests: true,\n\t\tmaxPairwiseTestGroups: defaultMaxPairwiseTestGroups\n\t}\n\treturn Object.assign(defaults, overrides)\n}\n"],
+  "mappings": ";;;;;;;;AAIO,SAAS,yBAAyB,KAAK,YAAY,CAAC,GAAmB;AAC7E,QAAM,WAAW;AAAA,IAChB,aAAa;AAAA,IACb,WAAW;AAAA,IACX,YAAY;AAAA;AAAA,IACZ,MAAM;AAAA;AAAA,IACN,YAAY;AAAA,IACZ,QAAQ;AAAA,IACR,YAAY;AAAA,IACZ,aAAa;AAAA,IACb,OAAO,CAAC;AAAA,IACR,YAAY;AAAA;AAAA,IACZ,UAAU;AAAA,IACV,cAAc;AAAA,IACd,aAAa;AAAA,IACb,iBAAiB;AAAA,IACjB,OAAO;AAAA,IACP,cAAc;AAAA,IACd,QAAQ;AAAA,IACR,eAAe;AAAA,IACf,WAAW;AAAA,IACX,sBAAsB;AAAA,IACtB,uBAAuB;AAAA,EACxB;AACA,SAAO,OAAO,OAAO,UAAU,SAAS;AACzC;",
+  "names": []
+}

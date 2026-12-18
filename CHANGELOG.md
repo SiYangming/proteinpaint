@@ -2,17 +2,6 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
-
-Features:
-- GSEA: search box over the gene set table, to filter its rows by gene set name
-
-Fixes:
-- GSEA: a click on a row of the gene set table selects that gene set after the table is sorted by a column
-- methylation starburst: the log2 fold change axis is labeled on both panels, so a picture of the gene body panel alone keeps its label
-- sample scatter: a numeric term collection, such as mutation signature, can be selected to color the samples, as the fraction of its members
-
-
 ## 2.235.0
 
 Features:

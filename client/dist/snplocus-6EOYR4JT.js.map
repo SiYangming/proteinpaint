@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../termdb/handlers/snplocus.ts"],
+  "sourcesContent": ["export class SearchHandler {\n\tcallback: any\n\n\tinit(opts) {\n\t\tthis.callback = opts.callback\n\t}\n}\n"],
+  "mappings": ";;;AAAO,IAAM,gBAAN,MAAoB;AAAA,EAG1B,KAAK,MAAM;AACV,SAAK,WAAW,KAAK;AAAA,EACtB;AACD;",
+  "names": []
+}

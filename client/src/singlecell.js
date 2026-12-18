@@ -1,5 +1,4 @@
 import * as client from './client'
-import { getTpFileJson, getTpFileImage } from '#common/tpFile'
 import * as d3 from 'd3'
 import { interpolatePlasma } from 'd3-scale-chromatic'
 import { axisTop, axisBottom } from 'd3-axis'
@@ -56,9 +55,9 @@ export async function init(arg, holder) {
 
 async function load_json(arg) {
 	if (!arg.jsonfile) throw '.jsonfile missing'
-	const tmp = await getTpFileJson(arg.jsonfile)
+	const tmp = await client.dofetch('textfile', { file: arg.jsonfile })
 	if (tmp.error) throw tmp.error
-	return tmp.json
+	return JSON.parse(tmp.text)
 }
 
 function validate_obj(obj) {
@@ -1482,7 +1481,7 @@ async function make_legend(arg, obj) {
 	obj.legend.holder = div2.append('table').style('border-spacing', '15px').style('border-collapse', 'separate')
 
 	const [tr, td] = legend_newrow(obj, obj.legendimg.name || '')
-	const data = await getTpFileImage(obj.legendimg.file)
+	const data = await client.dofetch2('img?file=' + obj.legendimg.file)
 	if (data.error) {
 		td.text(data.error)
 		return

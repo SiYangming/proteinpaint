@@ -1,0 +1,1 @@
+"use strict";(self.ppJsonp=self.ppJsonp||[]).push([[8860],{8860(p,s,a){a.r(s),a.d(s,{getVocabFromSamplesArray:()=>r.wgy,q_to_param:()=>r.ivx,vocabInit:()=>r.OJ2});var r=a(8612);a(3415),a(3735),a(9608),a(1549),a(3671),a(8942),a(163),a(911),a(5287),a(7136),a(5046),a(679),a(5741),a(7201),a(1391),a(980)}}]);
