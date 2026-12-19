@@ -1,0 +1,2 @@
+"use strict";(Array.isArray(self.ppJsonp)?self.ppJsonp:self.ppJsonp=[]).push([[5513],{5513(r,a,v){v.r(a),v.d(a,{fillTW:()=>n,getHandler:()=>e});var s=v(1658);v(158),v(9048),v(7250),v(1549),v(3671),v(2120),v(1019),v(7973),v(9163),v(5046),v(8087),v(2443),v(8385),v(4550),v(980);function e(r){return{async showEditMenu(r){},getPillStatus(){},getPillName(a){return(0,s.sTg)(r,a)}}}function n(r,a){}}}]);
+//# sourceMappingURL=5513.de17c064.proteinpaint.js.map

@@ -2,7 +2,7 @@ import type { Table, Th, Tr, Td } from '../../types/d3'
 import { Menu } from '../menu'
 // Menu.show() calls selection.transition() but does not import d3-transition itself
 import 'd3-transition'
-import { debounce } from 'debounce'
+import debounce from 'debounce'
 import { filterAndSort, makeColumnFilter } from './tableSortFilter'
 import { appendColumnMenuButton, renderFilterInput, renderSortOptions, styleColumnControl } from './tableColumnMenu'
 import { createPager, pageInfoText, renderPagerNav } from './tablePager'

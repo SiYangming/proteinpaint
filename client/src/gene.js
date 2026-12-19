@@ -1,6 +1,6 @@
 import * as client from './client'
 import { dofetch3 } from '#common/dofetch'
-import { debounce } from 'debounce'
+import debounce from 'debounce'
 
 let tip
 

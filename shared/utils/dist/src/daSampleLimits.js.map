@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../../src/daSampleLimits.ts"],
+  "sourcesContent": ["/** Sample limits of the differential analyses (DE, DM and splicing), in one place so that the client, which offers\n * only what is allowed, and the server, which refuses a request past them, agree. The server counts the samples\n * that have data, after the groups are resolved. */\n\n/** The most samples that one run may compare, both groups together */\nexport const maxSampleCutoff = 4000\n\n/** The most samples that one differential expression run may compare, by any method. A dataset may set a lower limit\n * (queries.rnaseqGeneCount.maxSamples), not a higher one. At 500 samples, the R methods need ~2.2 GB on ASH. */\n// Update (10-23-2026): increasing to 1000 samples to allow for\n// DE analysis in MMRF\nexport const maxDESampleCutoff = 1000\n\n/** The alert for a run of `total` samples over `limit`, or '' when it is within it. `limit` is maxSampleCutoff, or\n * the limit of the analysis or the dataset; `noun` is the dataset's label for samples, e.g. 'cases'. */\nexport function sampleLimitAlert(total: number, noun = 'samples', limit = maxSampleCutoff): string {\n\treturn total > limit\n\t\t? `${total} ${noun} selected exceeds the limit of ${limit} per run. Please narrow the cohort.`\n\t\t: ''\n}\n"],
+  "mappings": "AAKO,MAAM,kBAAkB;AAMxB,MAAM,oBAAoB;AAI1B,SAAS,iBAAiB,OAAe,OAAO,WAAW,QAAQ,iBAAyB;AAClG,SAAO,QAAQ,QACZ,GAAG,KAAK,IAAI,IAAI,kCAAkC,KAAK,wCACvD;AACJ;",
+  "names": []
+}

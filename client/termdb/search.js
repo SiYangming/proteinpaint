@@ -1,7 +1,7 @@
 import { getCompInit } from '#rx'
 import { select, selectAll } from 'd3-selection'
 import { sayerror } from '#dom'
-import { debounce } from 'debounce'
+import debounce from 'debounce'
 import { root_ID } from './tree'
 import { isUsableTerm } from '#shared/termdb.usecase.js'
 import { keyupEnter } from '#src/client'

@@ -3,7 +3,7 @@ import type { Handler } from '../index.ts'
 import type { QualValues, QualPredefinedGS, QualCustomGS } from '#tw'
 import { select, type Selection } from 'd3-selection'
 import type { TermSetting } from '../TermSetting.ts'
-import { debounce } from 'debounce'
+import debounce from 'debounce'
 
 type SampleCountEntry = {
 	key: number | string //key returned from vocab.getCategories()
@@ -289,6 +289,7 @@ export class GroupSet extends HandlerBase implements Handler {
 				.style('color', '#999')
 				.text(group.name)
 		} else {
+			const debouncedOnKeyUp = debounce(() => this.onKeyUp(group), 1000)
 			group.dragActionDiv = group.wrapper.append('div').style('display', 'flex').style('align-items', 'center')
 			group.input = group.dragActionDiv
 				.append('input')
@@ -300,7 +301,7 @@ export class GroupSet extends HandlerBase implements Handler {
 				.style('font-size', '.8em')
 				.style('width', '87%')
 				.on('keyup', () => {
-					debounce(this.onKeyUp(group), 1000)
+					debouncedOnKeyUp()
 				})
 
 			group.inputMessage = group.dragActionDiv

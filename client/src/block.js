@@ -2,7 +2,7 @@ import { scaleLinear } from 'd3-scale'
 import { select as d3select, selectAll as d3selectAll, pointer } from 'd3-selection'
 import { format as d3format } from 'd3-format'
 import { axisTop, axisLeft } from 'd3-axis'
-import { debounce } from 'debounce'
+import debounce from 'debounce'
 import * as client from './client'
 import {
 	axisstyle,
@@ -19,7 +19,6 @@ import {
 	sketchProtein2
 } from '#dom'
 import { dofetch3 } from '../common/dofetch'
-import { getTpFileImage } from '#common/tpFile'
 import * as common from '#shared/common.js'
 import { invalidcoord, string2pos } from '#shared/common.js'
 import { aa2gmcoord } from '#shared/gmcoord.js'
@@ -1002,7 +1001,7 @@ export class Block {
 		.file: tp path to an image file
 		.height: optional icon height
 		*/
-		const data = await getTpFileImage(arg.file)
+		const data = await dofetch3('img?file=' + arg.file)
 		if (data.error) {
 			div.text(data.error)
 			return

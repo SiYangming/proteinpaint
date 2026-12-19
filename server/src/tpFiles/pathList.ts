@@ -22,8 +22,6 @@ const bySource = new Map<string, string[]>()
 // derived from bySource{}
 let files = new Set<string>()
 let dirs: string[] = []
-// changes with every change of the list
-let version = 0
 
 // a genome or dataset object => its source name
 const sourceNames = new WeakMap<object, string>()
@@ -75,7 +73,6 @@ export function toListEntry(value: unknown, isDir?: boolean, tpmasterdir?: strin
 }
 
 function rebuild() {
-	version++
 	files = new Set()
 	const dirSet = new Set<string>()
 	for (const entries of bySource.values()) {
@@ -114,11 +111,6 @@ export function removeGeneratedPaths(source: string) {
 export function clearGeneratedPaths() {
 	bySource.clear()
 	rebuild()
-}
-
-/** A number that changes when the list changes, for a caller that keeps a result derived from the list */
-export function getGeneratedPathsVersion(): number {
-	return version
 }
 
 /** All entries, sorted and without duplicates; or those of one source */

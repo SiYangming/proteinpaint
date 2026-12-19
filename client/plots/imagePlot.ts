@@ -1,4 +1,4 @@
-import { getTpFileImage } from '#common/tpFile'
+import { dofetch3 } from '#src/client'
 import { getCompInit, copyMerge, type RxComponent, type ComponentApi } from '../rx'
 import { controlsInit } from './controls'
 import { PlotBase } from './PlotBase'
@@ -50,11 +50,12 @@ class ImagePlot extends PlotBase implements RxComponent {
 		const sampleId = config.sample?.sampleId || config.sample?.sID
 		let images
 		if (config?.imgDir) {
-			const { genome, dslabel } = this.app.vocabApi.vocab
-			const folder = config.imgDir.folder
-			const file = `${folder}${folder.endsWith('/') ? '' : '/'}${sampleId}/${config.imgDir.fileName}`
-			const img = await getTpFileImage({ by: 'dsPath', genome, dslabel, file })
-			if (img.kind != 'image') throw new Error(img.error || 'Error fetching image')
+			const img = await dofetch3(
+				`img?file=${config.imgDir.folder}${config.imgDir.folder.endsWith('/') ? '' : '/'}${sampleId}/${
+					config.imgDir.fileName
+				}`
+			)
+			if (!img || img?.error) throw new Error(img?.error || 'Error fetching image')
 			images = [img]
 		} else {
 			const result = await this.vocabApi!.getSampleImages(sampleId)

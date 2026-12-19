@@ -3,7 +3,6 @@ import LabelsMapper from '#plots/disco/label/LabelsMapper.ts'
 import Reference from '#plots/disco/chromosome/Reference.ts'
 import discoDefaults from '#plots/disco/defaults.ts'
 import DataMapper from '#plots/disco/data/DataMapper.ts'
-import _ from 'lodash'
 import type Settings from '../../Settings'
 import LabelsRenderer from '#plots/disco/label/LabelsRenderer.ts'
 import LabelFactory from '#plots/disco/label/LabelFactory.ts'
@@ -308,7 +307,7 @@ test('Fusion gene labels detect CNVs overlapping their breakpoint', t => {
 })
 
 test('When Two mutations on two genes LabelsMapper.map() and only one gene is prioritized should return 1 label', t => {
-	const settingsOverride: Settings = _.cloneDeep(settings)
+	const settingsOverride: Settings = structuredClone(settings)
 	const prioritizedGenes = ['Gene1']
 	settingsOverride.Disco.prioritizeGeneLabelsByGeneSets = true
 	const rawData = [

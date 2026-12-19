@@ -1,6 +1,6 @@
 {
   "name": "@sjcrh/proteinpaint-types",
-  "version": "2.236.0",
+  "version": "2.235.0",
   "type": "module",
   "description": "Shared type definitions between ProteinPaint server and client code",
   "main": "dist/index.js",
@@ -20,7 +20,7 @@
     "test": "tsc"
   },
   "devDependencies": {
-    "typescript": "^5.6.3"
+    "typescript": "^5.9.3"
   },
   "files": [
     "dist"

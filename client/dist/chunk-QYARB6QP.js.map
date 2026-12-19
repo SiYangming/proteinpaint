@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../src/spliceevent.exonskip.getdefault.js"],
+  "sourcesContent": ["import { IN_frame, OUT_frame } from '#shared/common.js'\n\nexport default function (events) {\n\t// from a list of exon skip/alt events (resulted from the same junction), find the best one\n\tlet evt2showidx = 0\n\tfor (let i = 1; i < events.length; i++) {\n\t\tconst e = events[i]\n\t\tconst e2show = events[evt2showidx]\n\t\t// order of precedence for determining which event to feature\n\t\tif (e.isskipexon && e2show.isaltexon) {\n\t\t\tevt2showidx = i\n\t\t\tcontinue\n\t\t}\n\t\tif (e.frame == OUT_frame && e2show.framenocheck) {\n\t\t\tevt2showidx = i\n\t\t\tcontinue\n\t\t}\n\t\tif (e.frame == IN_frame && e2show.frame != IN_frame) {\n\t\t\tevt2showidx = i\n\t\t\tcontinue\n\t\t}\n\t}\n\treturn evt2showidx\n}\n"],
+  "mappings": ";;;;;;AAEe,SAAR,wCAAkB,QAAQ;AAEhC,MAAI,cAAc;AAClB,WAAS,IAAI,GAAG,IAAI,OAAO,QAAQ,KAAK;AACvC,UAAM,IAAI,OAAO,CAAC;AAClB,UAAM,SAAS,OAAO,WAAW;AAEjC,QAAI,EAAE,cAAc,OAAO,WAAW;AACrC,oBAAc;AACd;AAAA,IACD;AACA,QAAI,EAAE,SAAS,aAAa,OAAO,cAAc;AAChD,oBAAc;AACd;AAAA,IACD;AACA,QAAI,EAAE,SAAS,YAAY,OAAO,SAAS,UAAU;AACpD,oBAAc;AACd;AAAA,IACD;AAAA,EACD;AACA,SAAO;AACR;",
+  "names": []
+}

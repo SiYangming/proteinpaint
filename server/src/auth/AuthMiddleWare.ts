@@ -1,5 +1,4 @@
 import { normalizeReqPath, getNonStringAuthParam, getCredSessionEntry, getStringArray } from './Auth.ts'
-import { getTpFileMiddleware } from './tpFile.ts'
 
 // these server routes should not be protected by default,
 // since a user that is not logged should be able to have a way to login,
@@ -266,8 +265,6 @@ function getReqDs(req, genomes) {
 	minSampleSize: before the route handler, sets q.__protected__.isUserLoggedIn based on the
 	  termdb credential, so that downstream dataset code may require a minimum sample size for
 	  aggregated results that are requested by a logged-out user
-
-	tpFile: for the route that sends a file of a dataset, gives the request the login check of a dataset, see tpFile.ts
 */
 export function getProtectedRouteMiddlewares(authApi, auth) {
 	return Object.freeze({
@@ -312,8 +309,6 @@ export function getProtectedRouteMiddlewares(authApi, auth) {
 				}
 			}
 			next()
-		},
-
-		tpFile: getTpFileMiddleware(auth, checkSession)
+		}
 	})
 }

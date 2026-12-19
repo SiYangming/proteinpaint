@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../common/legacy-d3-polyfill.js"],
+  "sourcesContent": ["export const schemeCategory20 = [\n\t'#1f77b4',\n\t'#aec7e8',\n\t'#ff7f0e',\n\t'#ffbb78',\n\t'#2ca02c',\n\t'#98df8a',\n\t'#d62728',\n\t'#ff9896',\n\t'#9467bd',\n\t'#c5b0d5',\n\t'#8c564b',\n\t'#c49c94',\n\t'#e377c2',\n\t'#f7b6d2',\n\t'#7f7f7f',\n\t'#c7c7c7',\n\t'#bcbd22',\n\t'#dbdb8d',\n\t'#17becf',\n\t'#9edae5'\n]\n"],
+  "mappings": ";AAAO,IAAM,mBAAmB;AAAA,EAC/B;AAAA,EACA;AAAA,EACA;AAAA,EACA;AAAA,EACA;AAAA,EACA;AAAA,EACA;AAAA,EACA;AAAA,EACA;AAAA,EACA;AAAA,EACA;AAAA,EACA;AAAA,EACA;AAAA,EACA;AAAA,EACA;AAAA,EACA;AAAA,EACA;AAAA,EACA;AAAA,EACA;AAAA,EACA;AACD;",
+  "names": []
+}

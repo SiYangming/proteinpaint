@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../../src/pairwiseTests.ts"],
+  "sourcesContent": ["/** The number of plots of a violin or box plot chart that get the pairwise Wilcoxon tests, in one place so that the\n * client, which offers only what is allowed, and the server, which refuses a request past the limit, agree. */\n\n/** The default, when the request does not set it */\nexport const defaultMaxPairwiseTestGroups = 8\n\n/** The most plots that a request may set, since the number of pairs grows with the square of the number of plots */\nexport const pairwiseTestGroupsLimit = 30\n\n/** The message for a chart whose pairwise tests are of its `maxGroups` largest plots only */\nexport function pairwiseTestMessage(maxGroups: number): string {\n\treturn `Pair-wise tests are limited to the ${maxGroups} largest groups`\n}\n"],
+  "mappings": "AAIO,MAAM,+BAA+B;AAGrC,MAAM,0BAA0B;AAGhC,SAAS,oBAAoB,WAA2B;AAC9D,SAAO,sCAAsC,SAAS;AACvD;",
+  "names": []
+}

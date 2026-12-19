@@ -29,6 +29,7 @@
         },
         {
             "label":"Cohort from an External JSON",
+            "hidden": true,
             "message": "",
             "download": "https://proteinpaint.stjude.org/ppdemo/hg19/junction/junctionJsonDemoData.tar.gz",
             "urlparam": "?genome=hg19&block=1&mdsjunctionfile=Demo,proteinpaint_demo/hg19/junction/json.gz",
@@ -57,6 +58,7 @@
         },
         {
             "label":"Cohort from a JSON Matrix File",
+            "hidden": true,
             "download": "https://proteinpaint.stjude.org/ppdemo/hg19/junction/junctionMatrixDemoData.tar.gz",
             "urlparam": "?genome=hg19&block=1&junctionmatrix=test,proteinpaint_demo/hg19/junction/matrix.gz",
             "datapreview": [

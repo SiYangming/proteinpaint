@@ -1,0 +1,16 @@
+{
+    "button": {
+        "name": "ClinVar",
+        "intro": "ClinVar is a public archive of human genetic variants and their relationships to phenotypes, aggregated from clinical testing laboratories and research groups. This local server loads the ClinVar mds3 dataset for hg38 and hg19 from the local dataset files (hg38/clinvar.hg38.bcf.gz and hg19/clinvar.hg19.bcf.gz). Search a gene to view its ClinVar variants in the protein view.",
+        "searchBar": "gene",
+        "availableGenomes": ["hg38", "hg19"],
+        "dsURLparam": "mds3=ClinVar",
+        "runargs": {
+            "nobox": true,
+            "noheader": true,
+            "tracks": [
+                { "type": "mds3", "dslabel": "ClinVar" }
+            ]
+        }
+    }
+}

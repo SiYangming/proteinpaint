@@ -1,0 +1,16 @@
+{
+    "button": {
+        "name": "RiceVarMap",
+        "intro": "RiceVarMap displays rice genetic variants for Oryza sativa IRGSP-1.0 (OsIRGSP1058). This local server loads a rice4k subset with allele-frequency classes computed from the rice4k 4000-accession panel. Search a rice gene to view its variants in the protein view.",
+        "searchBar": "gene",
+        "availableGenomes": ["OsIRGSP1058"],
+        "dsURLparam": "mds3=RiceVarMap",
+        "runargs": {
+            "nobox": true,
+            "noheader": true,
+            "tracks": [
+                { "type": "mds3", "dslabel": "RiceVarMap" }
+            ]
+        }
+    }
+}

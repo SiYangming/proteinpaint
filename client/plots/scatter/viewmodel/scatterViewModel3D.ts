@@ -1,7 +1,7 @@
 import { rgb } from 'd3-color'
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js'
 import { FontLoader } from 'three/addons/loaders/FontLoader.js'
-import HelvetikerFont from 'three/examples/fonts/helvetiker_regular.typeface.json'
+import HelvetikerFont from './helvetiker_regular.typeface.json'
 import * as THREE from 'three'
 import { scaleLinear as d3Linear } from 'd3-scale'
 import { getContourImage } from '../../singleCellPlot.js'

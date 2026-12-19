@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../mass/search/buttons.ts"],
+  "sourcesContent": ["import type { HandlerDeps } from './types.ts'\n\n/** Append a clickable action button to `parent`. Errors thrown by onClick are shown in the popup. Every\n * result button is made here so styling, test ids and error handling live in one place. */\nexport function addActionButton(\n\tparent: any,\n\tdeps: Pick<HandlerDeps, 'popup'>,\n\t/** onClick gets the button's own node, so a picker can open right under it */\n\topts: { label: string; testid: string; onClick: (button: HTMLElement) => Promise<void> }\n) {\n\treturn parent\n\t\t.append('button')\n\t\t.attr('type', 'button')\n\t\t.attr('class', 'sja_menuoption')\n\t\t.attr('data-testid', opts.testid)\n\t\t.style('display', 'inline-block')\n\t\t.style('margin', '0px 3px')\n\t\t.style('padding', '5px 10px')\n\t\t.style('border-radius', '5px')\n\t\t.style('border', 'none')\n\t\t.style('cursor', 'pointer')\n\t\t.text(opts.label)\n\t\t.on('click', function (this: HTMLElement) {\n\t\t\topts.onClick(this).catch(e => deps.popup.showError(e, this))\n\t\t})\n}\n"],
+  "mappings": ";AAIO,SAAS,gBACf,QACA,MAEA,MACC;AACD,SAAO,OACL,OAAO,QAAQ,EACf,KAAK,QAAQ,QAAQ,EACrB,KAAK,SAAS,gBAAgB,EAC9B,KAAK,eAAe,KAAK,MAAM,EAC/B,MAAM,WAAW,cAAc,EAC/B,MAAM,UAAU,SAAS,EACzB,MAAM,WAAW,UAAU,EAC3B,MAAM,iBAAiB,KAAK,EAC5B,MAAM,UAAU,MAAM,EACtB,MAAM,UAAU,SAAS,EACzB,KAAK,KAAK,KAAK,EACf,GAAG,SAAS,WAA6B;AACzC,SAAK,QAAQ,IAAI,EAAE,MAAM,OAAK,KAAK,MAAM,UAAU,GAAG,IAAI,CAAC;AAAA,EAC5D,CAAC;AACH;",
+  "names": []
+}

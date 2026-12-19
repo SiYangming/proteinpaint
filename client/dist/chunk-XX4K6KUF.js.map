@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../plots/boxplot/defaults.ts"],
+  "sourcesContent": ["import type { BoxPlotSettings } from './Settings'\nimport { plotColor } from '#shared/common.js'\nimport { defaultMaxPairwiseTestGroups } from '#shared/pairwiseTests.js'\n\nexport function getDefaultBoxplotSettings(app, overrides = {}) {\n\tconst defaults: BoxPlotSettings = {\n\t\tplotLength: 550,\n\t\tcolor: plotColor,\n\t\tdisplayMode: 'default',\n\t\tlabelPad: 10,\n\t\tisLogScale: false,\n\t\tisVertical: false,\n\t\torderByMedian: false,\n\t\trowHeight: 50,\n\t\trowSpace: 15,\n\t\tremoveOutliers: false,\n\t\tshowAssocTests: true,\n\t\tmaxPairwiseTestGroups: defaultMaxPairwiseTestGroups\n\t}\n\treturn Object.assign(defaults, overrides)\n}\n"],
+  "mappings": ";;;;;;;;AAIO,SAAS,0BAA0B,KAAK,YAAY,CAAC,GAAG;AAC9D,QAAM,WAA4B;AAAA,IACjC,YAAY;AAAA,IACZ,OAAO;AAAA,IACP,aAAa;AAAA,IACb,UAAU;AAAA,IACV,YAAY;AAAA,IACZ,YAAY;AAAA,IACZ,eAAe;AAAA,IACf,WAAW;AAAA,IACX,UAAU;AAAA,IACV,gBAAgB;AAAA,IAChB,gBAAgB;AAAA,IAChB,uBAAuB;AAAA,EACxB;AACA,SAAO,OAAO,OAAO,UAAU,SAAS;AACzC;",
+  "names": []
+}

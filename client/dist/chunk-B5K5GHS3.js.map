@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../mass/search/constants.ts"],
+  "sourcesContent": ["// Prompt length gates, shared by the handlers. Gene search runs from MIN_PROMPT_LENGTH_FOR_GENE_SEARCH\n// characters; dictionary search requires more (it matches more loosely). Prompts over the max are not\n// searched while typing. Pressing Enter ignores the length gates: the user explicitly asked for the search.\nexport const MIN_PROMPT_LENGTH_FOR_GENE_SEARCH = 2\nexport const MIN_PROMPT_LENGTH_FOR_DICT_SEARCH = 3\nexport const MAX_PROMPT_LENGTH_FOR_OMNISEARCH = 20\n\n/** true when typing (not Enter) a prompt of this length may be searched with the given minimum */\nexport function withinLength(prompt: string, min: number): boolean {\n\treturn min <= prompt.length && prompt.length <= MAX_PROMPT_LENGTH_FOR_OMNISEARCH\n}\n"],
+  "mappings": ";AAGO,IAAM,oCAAoC;AAC1C,IAAM,oCAAoC;AAC1C,IAAM,mCAAmC;AAGzC,SAAS,aAAa,QAAgB,KAAsB;AAClE,SAAO,OAAO,OAAO,UAAU,OAAO,UAAU;AACjD;",
+  "names": []
+}

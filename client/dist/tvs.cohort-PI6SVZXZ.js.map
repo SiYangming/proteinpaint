@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../filter/tvs.cohort.js"],
+  "sourcesContent": ["/*\nTVS handler for cohort term\n*/\n\nexport const handler = {\n\ttype: 'cohort',\n\tterm_name_gen,\n\tget_pill_label,\n\tfillMenu\n}\n\nasync function fillMenu(self, div, tvs) {\n\tconst new_tvs = structuredClone(tvs)\n\tnew_tvs.values = [{ key: tvs.term.id, label: tvs.term.name }]\n\tself.dom.tip.hide()\n\tself.opts.callback(new_tvs)\n}\n\nfunction term_name_gen(d) {\n\treturn 'COHORT'\n}\n\nfunction get_pill_label(tvs) {\n\tif (tvs.values.length != 1) throw 'cohort tvs should only have a single value'\n\treturn { txt: tvs.values[0].label }\n}\n"],
+  "mappings": ";;;AAIO,IAAM,UAAU;AAAA,EACtB,MAAM;AAAA,EACN;AAAA,EACA;AAAA,EACA;AACD;AAEA,eAAe,SAAS,MAAM,KAAK,KAAK;AACvC,QAAM,UAAU,gBAAgB,GAAG;AACnC,UAAQ,SAAS,CAAC,EAAE,KAAK,IAAI,KAAK,IAAI,OAAO,IAAI,KAAK,KAAK,CAAC;AAC5D,OAAK,IAAI,IAAI,KAAK;AAClB,OAAK,KAAK,SAAS,OAAO;AAC3B;AAEA,SAAS,cAAc,GAAG;AACzB,SAAO;AACR;AAEA,SAAS,eAAe,KAAK;AAC5B,MAAI,IAAI,OAAO,UAAU,EAAG,OAAM;AAClC,SAAO,EAAE,KAAK,IAAI,OAAO,CAAC,EAAE,MAAM;AACnC;",
+  "names": []
+}

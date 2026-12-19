@@ -23,7 +23,7 @@ const maxStepsBeyondAxis = 100
  * smoother of R's lowess(). */
 const fits: { [type in RegressionType]: (points: Point[], xRange: XRange) => Curve } = {
 	Linear: points =>
-		regressionLinear()
+		regressionLinear<Point>()
 			.x(p => p.x)
 			.y(p => p.y)(points),
 	Polynomial: (points, xRange) => {
@@ -31,7 +31,7 @@ const fits: { [type in RegressionType]: (points: Point[], xRange: XRange) => Cur
 		// Only the polynomial of d3-regression is used, and not its curve: it adds points to the curve until it
 		// is smooth, which are tens of thousands, in seconds, for a curve that is steep, as that of points far
 		// beyond an axis. A domain without a width gives no curve to add points to.
-		const { predict } = regressionPoly()
+		const { predict } = regressionPoly<Point>()
 			.x(p => p.x)
 			.y(p => p.y)
 			.order(3)

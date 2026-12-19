@@ -1,0 +1,114 @@
+{
+  "proteinpaint_version": "2.235.0",
+  "source_commit": "1d146e686f378415a6bbd0b4f595e3577f90b4f6",
+  "data_root": "data/tp",
+  "total_bytes": 1339594,
+  "limit_bytes": 52428800,
+  "windows": {
+    "hg38": "chr17:7600000-7750000; TP53 and neighboring genes; sequence outside this window is N",
+    "hg19": "chr17:7540000-7690000; TP53 and neighboring genes; sequence outside this window is N",
+    "OsIRGSP1058": "chr1:1-150000; selected genes; other chromosomes are omitted from the instance"
+  },
+  "excluded": [
+    "protein domains",
+    "MSigDB",
+    "Hi-C",
+    "ClinVar",
+    "SNP bigBed",
+    "RepeatMasker",
+    "BAM/Junction",
+    "WSI and other cohort datasets"
+  ],
+  "files": [
+    {
+      "path": "anno/genes.OsIRGSP1058.db",
+      "bytes": 49152,
+      "sha256": "e31499776ae3346b5f073e7d26b63207cabbdcd5803701127ecdfc7b8a650989"
+    },
+    {
+      "path": "anno/genes.hg19.db",
+      "bytes": 118784,
+      "sha256": "e65b9c990f934ad52a267399c83e6dcfa5b3ce5522be37d3e207efca4dd337cf"
+    },
+    {
+      "path": "anno/genes.hg38.db",
+      "bytes": 212992,
+      "sha256": "6f1fc9a208fe65a9047adeaeee059579a5327d124bdf6586f55cc2390fa02bf2"
+    },
+    {
+      "path": "anno/refGene.OsIRGSP1058.gz",
+      "bytes": 2127,
+      "sha256": "23957f42c3473a9c5a9411dc4bd469729a7c1405e3f74ded09618445930895fa"
+    },
+    {
+      "path": "anno/refGene.OsIRGSP1058.gz.tbi",
+      "bytes": 143,
+      "sha256": "d44e893a67376703bb1de5016e18ada28600a994070ad2dbf01366f5fe15da1d"
+    },
+    {
+      "path": "anno/refGene.hg19.gz",
+      "bytes": 3097,
+      "sha256": "b8b9fc721eaa4e92547146391b2aa8bbfba3d9d772217a81eaca4e1d7ec124aa"
+    },
+    {
+      "path": "anno/refGene.hg19.gz.tbi",
+      "bytes": 158,
+      "sha256": "e2170d723cf355dbb8e46d23bd2350ac7a48d47bc89c28727b52a0d9723f2c9a"
+    },
+    {
+      "path": "anno/refGene.hg38.gz",
+      "bytes": 4423,
+      "sha256": "09d7fb49ac25d5b1e0279fe81151dc4d6f658682bed67f80a7e6d7623608b36d"
+    },
+    {
+      "path": "anno/refGene.hg38.gz.tbi",
+      "bytes": 164,
+      "sha256": "60c2f9b2854e66735c452afa365f2e133079364595f931c0479fbc562b3fd09d"
+    },
+    {
+      "path": "genomes/OsIRGSP1058.gz",
+      "bytes": 203176,
+      "sha256": "6d390367ddacbcf0b5cc5b14ec1688a7b5946a6e839d84575a9d55143018721f"
+    },
+    {
+      "path": "genomes/OsIRGSP1058.gz.fai",
+      "bytes": 22,
+      "sha256": "de28eddb7cdb7c0dacd1d7d05bd55f458a535e6a377e26f2e11ec9e6455899b5"
+    },
+    {
+      "path": "genomes/OsIRGSP1058.gz.gzi",
+      "bytes": 10792,
+      "sha256": "8554437f2000f30f501588d6917091fe05b822700da33392f002a68c8fb88af2"
+    },
+    {
+      "path": "genomes/hg19.gz",
+      "bytes": 343124,
+      "sha256": "d7e4fba406da265e59a4f39ab12f19f93269c995e480c819821d164008536057"
+    },
+    {
+      "path": "genomes/hg19.gz.fai",
+      "bytes": 23,
+      "sha256": "6846b9924534f53c387e10cf1f8fa909d8fad9179ac3055e1d40bec1c905205e"
+    },
+    {
+      "path": "genomes/hg19.gz.gzi",
+      "bytes": 20232,
+      "sha256": "d4b3d4f0d8169abe7a451725901e1b46bf8341527389d156a17053168a07fe9f"
+    },
+    {
+      "path": "genomes/hg38.gz",
+      "bytes": 350418,
+      "sha256": "c9c85aa303af2b70ef089568e961afe68a7a908a94739865f0b34c57091b9d99"
+    },
+    {
+      "path": "genomes/hg38.gz.fai",
+      "bytes": 23,
+      "sha256": "74f10d70ac1756b54b945b4fcdc7b36e2ae0a6f7de1720c4a074779084682f26"
+    },
+    {
+      "path": "genomes/hg38.gz.gzi",
+      "bytes": 20744,
+      "sha256": "a7c6c248e6f42847528e6b80f67bf5ceea6efbe043b9d8932b0ff3a3c50b6fbb"
+    }
+  ]
+}

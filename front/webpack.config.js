@@ -14,6 +14,11 @@ module.exports = function getPortalConfig(env = {}) {
 	const config = {
 		mode,
 		target: 'web',
+		cache: {
+			type: 'filesystem',
+			cacheDirectory: path.resolve(__dirname, '../node_modules/.cache/webpack-front'),
+			buildDependencies: { config: [__filename] }
+		},
 		entry: './src/index.js',
 		output: {
 			path: path.join(__dirname, 'public/bin/'),

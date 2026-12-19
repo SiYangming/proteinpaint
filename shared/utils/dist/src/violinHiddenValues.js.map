@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../../src/violinHiddenValues.ts"],
+  "sourcesContent": ["/** The hidden groups of the overlay term of a violin plot, by plot label: a plot is hidden when its label is a key.\n * termsetting adds a hidden uncomputable value to q.hiddenValues by its key, which is changed to its label here,\n * so that the client, which does not render a hidden plot, and the server, which does not test it, agree. */\nexport function getViolinHiddenValues(tw: any): Record<string, number> {\n\tconst hidden: Record<string, number> = { ...(tw?.q?.hiddenValues || {}) }\n\tfor (const [k, v] of Object.entries(tw?.term?.values || {}) as [string, any][]) {\n\t\tif (v?.uncomputable && hidden[k]) {\n\t\t\t// deleted before it is set, so that a label that is the same as its key stays hidden\n\t\t\tdelete hidden[k]\n\t\t\thidden[v.label] = 1\n\t\t}\n\t}\n\treturn hidden\n}\n"],
+  "mappings": "AAGO,SAAS,sBAAsB,IAAiC;AACtE,QAAM,SAAiC,EAAE,GAAI,IAAI,GAAG,gBAAgB,CAAC,EAAG;AACxE,aAAW,CAAC,GAAG,CAAC,KAAK,OAAO,QAAQ,IAAI,MAAM,UAAU,CAAC,CAAC,GAAsB;AAC/E,QAAI,GAAG,gBAAgB,OAAO,CAAC,GAAG;AAEjC,aAAO,OAAO,CAAC;AACf,aAAO,EAAE,KAAK,IAAI;AAAA,IACnB;AAAA,EACD;AACA,SAAO;AACR;",
+  "names": []
+}

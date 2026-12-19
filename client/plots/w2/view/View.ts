@@ -165,6 +165,10 @@ export class View {
 		})
 		const grid = source.getTileGrid()! // the z/x/y grid OL computed from [w, h]
 		const extent = grid.getExtent() // slide bounds in map coordinates
+		if (!extent) {
+			this.dom.error.text(`Error loading ${image.fileName}: failed to derive slide extent`)
+			return
+		}
 
 		const mapDiv = holder.append('div').style('width', '100%').style('height', this.settings.viewerHeight)
 		const map = new OlMap({

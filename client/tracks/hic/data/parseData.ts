@@ -1,5 +1,4 @@
-import { dofetch2 } from '#src/client'
-import { getTpFileText } from '#common/tpFile'
+import { dofetch, dofetch2 } from '#src/client'
 import { contigNameNoChr2 } from '#shared/common.js'
 
 /**
@@ -79,8 +78,11 @@ export async function hicParseFile(hic: any, debugmode: boolean, errList: string
 	// 2. stat the hic file
 	try {
 		if (hic.sv && hic.sv.file) {
-			const data = await getTpFileText(hic.sv.file)
-			if (data.kind != 'text') throw { message: 'Error loading SV: ' + data.error }
+			const re = await dofetch(hic.hostURL + '/textfile', {
+				method: 'POST',
+				body: JSON.stringify({ file: hic.sv.file })
+			})
+			const data = re.json()
 			const [err, header, items] = parseSV(data.text)
 			if (err) throw { message: 'Error parsing SV: ' + err }
 			hic.sv.header = header

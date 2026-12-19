@@ -30,7 +30,9 @@
                         "name": "TCGA-GS-A9TQ gene FPKM",
                         "sample": "TCGA-GS-A9TQ",
                         "showrank": false,
-                        "gecfg": {"datatype":"FPKM"},
+                        "gecfg": {
+                            "datatype": "FPKM"
+                        },
                         "barheight": 100,
                         "toppad": 20
                     },
@@ -40,15 +42,20 @@
                         "name": "Cardiomyocyte RNAseq TPM",
                         "sample": "cardiomyocyte-avg",
                         "showrank": false,
-                        "gecfg": {"datatype": "TPM"},
+                        "gecfg": {
+                            "datatype": "TPM"
+                        },
                         "barheight": 100,
                         "toppad": 20
                     }
                 ]
             },
             "testSpec": {
-                "expected": {"rect": 5 }
-            }
+                "expected": {
+                    "rect": 5
+                }
+            },
+            "hidden": true
         }
     ],
     "buttons": [

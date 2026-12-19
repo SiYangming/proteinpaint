@@ -17,7 +17,7 @@ import { routeFiles } from './app.routes.js'
 import { setPythonBinPath } from '@sjcrh/proteinpaint-python'
 import { CacheManager } from './CacheManager.ts'
 import { freezeRoutes } from './freezeRoutes.ts'
-import { emitDsFileKeys } from './tpFiles/dsFileKeys.ts'
+import { emitDsFileKeys } from './dsFileKeys.ts'
 import { checkWhiteListPaths } from './tpFiles/listEntries.js'
 
 // a module-local copy, since serverconfig.cachedir is deleted before the server starts listening
@@ -59,6 +59,19 @@ export async function launch() {
 		console.log('setting app middlewares ...')
 		const app = express()
 		app.disable('x-powered-by')
+		// Express 5 defaults to the "simple" query parser and makes req.query a prototype getter that
+		// reparses the query string on every read; restore the Express 4 behavior this app relies on,
+		// where req.query is one memoized object that middlewares may decode and merge req.body into
+		app.set('query parser', 'extended')
+		app.use((req, res, next) => {
+			Object.defineProperty(req, 'query', {
+				value: req.query,
+				writable: true,
+				configurable: true,
+				enumerable: true
+			})
+			next()
+		})
 
 		const routes = await Promise.all(routeFiles)
 		// only the presence of a server-wide credential is passed, not the credentials
@@ -101,7 +114,7 @@ shared/types/src/routes and not when modified.
 		})
 
 		// in debugmode, emit the dataset file key tables into a git-tracked file,
-		// see src/tpFiles/test/dsFileKeys.unit.spec.ts
+		// see src/test/dsFileKeys.unit.spec.ts
 		if (serverconfig.debugmode) emitDsFileKeys(path.join(__dirname, '../test/dsFileKeys.json'))
 
 		// last, so that it handles an error passed to next() by any middleware or route above

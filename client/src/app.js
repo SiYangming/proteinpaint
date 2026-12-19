@@ -7,7 +7,6 @@ import './style.css'
 import { select as d3select, selectAll as d3selectAll } from 'd3-selection'
 import * as client from './client'
 import { dofetch3, setAuth, setDatasetAccessToken, clearServerDataCache } from '#common/dofetch'
-import { getTpFileJson } from '#common/tpFile'
 import { findgenemodel_bysymbol } from './gene'
 import * as common from '#shared/common.js'
 import { bulkui, bulkembed } from './bulk.ui'
@@ -699,9 +698,12 @@ async function parseEmbedThenUrl(arg, app) {
 
 	if (arg.massSessionFile) {
 		const file = arg.massSessionFile
-		const session = await getTpFileJson(file)
-		if (session.error) throw session.error
-		const state = session.json
+		const jsonFile = await client.dofetch3(`/textfile`, {
+			method: 'POST',
+			body: JSON.stringify({ file })
+		})
+		if (jsonFile.error) throw jsonFile.error
+		const state = JSON.parse(jsonFile.text)
 		const refusal = getSavedStateRefusal(state)
 		if (refusal) throw refusal
 		const opts = {
@@ -799,9 +801,9 @@ async function launchmdssamplescatterplot(arg, app) {
 		// validate later
 	} else if (arg.analysisdata_file) {
 		try {
-			const data = await getTpFileJson(arg.analysisdata_file)
-			if (data.error) throw data.error
-			arg.analysisdata = data.json
+			const data = await client.dofetch('textfile', { file: arg.analysisdata_file })
+			if (data.error) throw tmp.error
+			else if (data.text) arg.analysisdata = JSON.parse(data.text)
 		} catch (e) {
 			app.error0(e)
 			return

@@ -1,4 +1,4 @@
-import { debounce } from 'debounce'
+import debounce from 'debounce'
 import { Menu } from '#dom/menu'
 import type { Selection } from 'd3-selection'
 import { select } from 'd3-selection'
@@ -62,6 +62,7 @@ export class InputSearch {
 	}
 
 	initUI() {
+		const debouncedAddSearchItems = debounce(() => this.addSearchItems(), 400)
 		this.holder.style('padding', 'padding' in this.style ? this.style.padding : '5px').style('display', 'inline-block')
 		this.input
 			.attr('class', 'sjpp-input-search')
@@ -77,7 +78,7 @@ export class InputSearch {
 
 				if (keyupEnter(event)) await this.enterSearch()
 
-				debounce(this.addSearchItems(), 400)
+				debouncedAddSearchItems()
 			})
 	}
 
