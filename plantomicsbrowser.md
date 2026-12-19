@@ -702,3 +702,110 @@ lab65 资源：128 CPU（Xeon Platinum 8352Y）、503GB 内存；当前 PATH 中
 3. **蛋白结构域/功能位点**：用本地水稻蛋白 FASTA + InterProScan/Pfam/CD-Search 或 UniProt 特征表，为候选基因/全基因组生成结构域和功能位点注释，映射到 `OsIRGSP1058` 后在蛋白视图/详情表中展示；NLS 可用 cNLS Mapper/NLStradamus 预测并在文档中标注为预测。
 4. **PlantTFDB/PlantCADB**：PlantTFDB 用于水稻 TF 分类和启动子 motif 扫描；PlantCADB 当前数据仅用于拟南芥调控分析或作为轨道格式模板，水稻调控轨道需另找水稻 ATAC/footprint 数据。
 5. **规范与命名**：界面使用 `AF`、`Allele frequency class`、`Impact`、`PhyloP`、`PhastCons` 等中性术语，不使用临床致病性标签；所有外部数据路径、坐标系（0/1-based）和映射关系在文档中记录，避免误用。
+
+---
+
+## 15. 9311 chr1 子集多类注释 Benchmark 计划与日志（2026-12-19）
+
+### 15.1 目标与范围
+
+在 `9311_HHZ_350_annotated.vcf.gz` 的 chr1 子集（约 765,638 个变异）上统一 benchmark：
+1. SnpEff baseline 与 AF/AC/AN 频率分布；
+2. VEP（Ensembl Plants）；
+3. ANNOVAR（自建 IRGSP-1.0 refGene）；
+4. PhyloP / PhastCons 保守性分值 join；
+5. chr1 蛋白结构域/功能位点注释；
+6. PlantTFDB 水稻 TF/motif 映射；
+7. PlantCADB（拟南芥 chr1 对照）。
+
+每项记录数据源、命令、耗时、峰值内存、输入/输出规模、覆盖率、示例、错误/阻塞原因，并据此给出全量运行 GO/NO-GO 决策。
+
+### 15.2 环境与工具检查（实测）
+
+- **执行主机**：lab65（128 CPU Xeon Platinum 8352Y，503GB RAM，`/data1` 约 2.6TB 可用；`/` 仅约 40GB 可用，因此工作目录放在 `/data1`）。
+- **工作目录**：`/data1/users/siyangming/PlantOmicsBrowser/rice350_9311_HHZ/bench_chr1/`，包含 `input/`、`scripts/`、`work/`、`output/`、`logs/`。
+- **输入源**：`lab65:.../9311_HHZ_350_HHZ` 目录下 `9311_HHZ_350_annotated.vcf.gz*`（实际文件名尾部含 NBSP `\u00a0`，使用通配符/通配匹配读取）；源文件 9.2GB，271 个样本，共计 7,227,245 条变异，`Chr1`…`Chr12`。
+- **htslib/bcftools**：lab65 未在 PATH 中，但 miniforge 包缓存包含：
+  - `/data1/users/siyangming/miniforge3/pkgs/bcftools-1.22-h3a4d415_1/bin/bcftools`
+  - `/data1/users/siyangming/miniforge3/pkgs/htslib-1.23.1-h633afcb_0/bin/{bgzip,tabix}`
+  - 运行时需 `LD_LIBRARY_PATH=/data1/users/siyangming/miniforge3/lib`；`tabix` 才能加载 `libdeflate.so.0`。
+- **VEP**：初始未安装。通过 `mamba create -y -p .../work/env_vep2 --override-channels -c conda-forge -c bioconda ensembl-vep htslib bcftools` 安装成功（276 packages，约 513MB 下载），版本 **Ensembl VEP 116.3 / API 116**。运行时需 `PATH="$ENV/bin:$PATH"` 与 `LD_LIBRARY_PATH="$ENV/lib:..."`。
+- **ANNOVAR**：初始未安装。官方 `annovar.latest.tar.gz` 280,727,629 字节（较慢，最终用 32 并发 HTTP Range 下载完成，耗时约 453s），仅提取了 6 个 Perl 脚本（`table_annovar.pl`、`annotate_variation.pl`、`convert2annovar.pl`、`retrieve_seq_from_fasta.pl`、`coding_change.pl`、`variants_reduction.pl`）到 `work/annovar/`，未使用其中的人类 humandb。
+- **参考数据**：将本地 `tp/genomes/OsIRGSP1058.gz` + `.fai/.gzi`、`tp/anno/Oryza_sativa.IRGSP-1.0.62.gff3.gz` 复制到 `input/ref/`；GFF3 原始 seqid 为 `1`…`12`，重命名并排序为 `chr1` 后 bgzip+tabix 生成 `input/ref/chr1.sorted.gff3.gz`（仅 chr1，供 chr1 benchmark 使用）。
+- **其他工具**：lab65 未发现 `interproscan.sh`/`hmmscan`/`fimo`/`snpEff`；本地 Mac 有 `hmmscan/hmmsearch/blastp`（hmmer 3.4），但搜索常见路径未发现 Pfam-A.hmm 数据库；`tp/anno/db/proteindomain.db` 经检查为人类 ENST 蛋白结构域（1,085,309 条），不能用于水稻。lab65 Python 有 pandas/numpy/Bio（无 pyarrow）；本地 Mac Python 仅标准库（脚本使用标准库）。
+
+### 15.3 执行命令与脚本
+
+工作目录：`/data1/users/siyangming/PlantOmicsBrowser/rice350_9311_HHZ/bench_chr1/`
+
+1. **chr1 sites-only 输入导出**（`scripts/extract_chr1.sh`）：
+   - `zcat "$SRC" | awk ...` 读取头部、将 `##contig=<ID=ChrN>` 改为 `chrN`、`#CHROM` 截断为前 8 列、只保留 `$1=="Chr1"` 并改名为 `chr1`，遇到第一个非 Chr1 记录退出；
+   - bgzip 压缩并 tabix 建索引；
+   - 结果：`input/chr1_sites.vcf.gz`（53,566,738 bytes，MD5 `26dec44ec0bada4816e5dbd421f3947c`），`tabix -l` 为 `chr1`，记录 **734,408**（SnpEff 统计的 765,638 是 ALT 展开后的变异数；本 VCF 含 31,711 条多等位记录，ALT 展开为 **774,825** 个等位基因）。
+2. **AF / SnpEff baseline**（`scripts/summarize_chr1.py`）：Python 流式读取 `chr1_sites.vcf.gz`，解析 `AF` 与 `ANN`。
+3. **VEP**（`logs/vep.stderr.time.log`）：
+   ```bash
+   vep --input_file input/chr1_sites.vcf.gz --format vcf --vcf \
+     --output_file output/chr1_vep.vcf --force_overwrite --fork 16 \
+     --gff input/ref/chr1.sorted.gff3.gz --fasta input/ref/OsIRGSP1058.gz \
+     --assembly IRGSP-1.0 --species Oryza_sativa --symbol --numbers --hgvs \
+     --total_length --stats_file output/chr1_vep_summary.html
+   ```
+   （VEP 输出前先对 GFF3 做 `bgzip` + `tabix -p gff`；无 Ensembl Plants cache，使用自定义 GFF3+FASTA；VEP 标题记录 `--database 0`、`--gff` 来源。）
+4. **ANNOVAR**（`scripts/build_annovar_refgene.py` + `logs/annovar.stderr.time.log`）：
+   - 用 chr1 GFF3 + 基因组生成 `work/annovar_db/OsIRGSP1058_refGene.txt`（6,308 transcripts / 5,225 genes）和 `OsIRGSP1058_refGeneMrna.fa`；
+   - 去除 refGene 表头、按 chrom/txStart 排序；将 transcript id 中 `-` 改为 `.`（满足 `coding_change.pl` 命名规则）；将 gene name 中 `#` 等非法字符替换为 `_`（29 个基因名被规范化）；将 mRNA 中 1,001 个 `N` 替换为 `A`（否则 `translateDNA` 因 NNN 中止）；
+   - 运行：`perl work/annovar/table_annovar.pl input/chr1_sites.vcf work/annovar_db -buildver OsIRGSP1058 -protocol refGene -operation g -vcfinput -nastring . -polish -outfile output/chr1_annovar`。
+5. **保守性分值 join**（`scripts/bench_conservation.py`，本地 Mac 通过 SSH 流式读取 lab3，未把大文件复制到 lab65）：
+   - 从 lab3 `PlantRegMap/Osj_PhastCons.bedGraph.gz` 与 `osa_PhyloP.gz` 流式筛选 `Chr1` 并压缩传输；
+   - 按 `(chr, pos)` 与 `/tmp/chr1_sites.vcf.gz` 的 734,408 个位置 join（bedGraph 0-based `start` → 1-based `pos=start+1`）。
+6. **蛋白/TF/PlantCADB**（`scripts/bench_local_other.py`，本地 Mac）：
+   - 从 `Oryza_sativa.IRGSP-1.0.pep.all.fa.gz` 按 `chromosome:IRGSP-1.0:1:` 提取 chr1 蛋白；
+   - 从 PlantTFDB `PlantTFDB-all_TF_pep.fas.gz` 统计 Oryza TF 及 `Os01g` chr1 命中；
+   - 流式扫描 PlantCADB 三个 BED.gz 统计总记录与 chr1 记录。
+7. 原始输入样本与产物文件均保存在上述 `bench_chr1/`；每个统计结果同时保存 JSON 于 `output/`。
+
+### 15.4 各注释 chr1 benchmark 日志表
+
+| 项目 | 命令/工具 | 墙钟时间 | 峰值内存 | 输入/输出规模 | 关键结果/状态 |
+| --- | --- | --- | --- | --- | --- |
+| chr1 sites-only 导出 | `zcat|awk|bgzip`（`extract_chr1.sh`） | 3:01.65（181.65s） | 1,556 KB | 源 9.2GB → 53.6MB gz | 734,408 records；774,825 alt alleles；31,711 multiallelic；MD5 `26dec44...`；tabix 含 `chr1`；成功 |
+| AF / SnpEff baseline | Python `summarize_chr1.py` | 22.12s | 10,916 KB | 53.6MB gz | AF bins：rare(<0.01) 88,347；low(0.01–0.05) 128,430；common(≥0.05) 558,048；AF missing=0；ANN entries 1,889,075；SnpEff entry impacts：HIGH 4,878 / MODERATE 23,094 / LOW 20,301 / MODIFIER 1,840,802；record 最高影响：HIGH 4,051 / MODERATE 19,709 / LOW 16,230 / MODIFIER 694,418；unique genes 9,515（HIGH/MODERATE 3,798）；成功 |
+| **VEP** | VEP 116.3, `--fork 16`, GFF3+FASTA | **5:07.83（统计 Run time 307s）** | 108,640 KB | 734,408 records → 591MB VCF；591MB 输出；stats 16KB | 734,408 全部有 CSQ；overlapped genes 5,324 / transcripts 6,360；CSQ entries 1,486,604；IMPACT entries HIGH 4,845 / MODERATE 23,063 / LOW 20,134 / MODIFIER 1,438,562；record highest HIGH 4,020 / MODERATE 19,683 / LOW 16,027 / MODIFIER 694,678；出口 `exit 0`；成功 |
+| **ANNOVAR** | `table_annovar.pl`（自建 chr1 refGene） | **2:12.36** | 1,097,396 KB（约 1.05GB） | 734,408 loci / 774,825 unique variants → 490MB avinput + 530MB multianno.txt + 535MB multianno.vcf | `exit 0`；6308 transcripts / 5225 genes；5,273 mRNA sequences 读取；exonic records 39,617；exonic func：nonsynonymous SNV 19,183、synonymous SNV 13,396、frameshift insertion 1,949、frameshift deletion 1,559、stopgain 849、stoploss 207、startloss 102、nonframeshift insertion 1,183、nonframeshift deletion 1,182、unknown 7；func 分类：intergenic 492,047、upstream 60,649、intronic 79,707、downstream 50,277、exonic 39,810、UTR3 20,251、UTR5 11,363 等；warning：输入 9,187 invalid alt alleles，148 transcripts flagged ORF issues；成功（有警告） |
+| PhastCons join | 本地流式 SSH lab3 → chr1 positions | 88.16s（含传输/解压） | 本地内存（未单独记录，<1GB） | chr1 bedGraph 流式；734,408 位置 | 命中 637,316 / 734,408 = **86.78%**；min 1.64e-5，max 0.99799，mean 0.22113，median 0.11670；positive fraction 1.0；成功 |
+| PhyloP join | 本地流式 SSH lab3 → chr1 positions | 58.34s | 同上 | 同上 | 命中 637,316 / 734,408 = **86.78%**；min -5.327，max 1.2656，mean -0.36033，median 0.0；positive fraction 0.4997；成功 |
+| 水稻蛋白 chr1 提取 | 本地 Python 解析蛋白 FASTA | 0.17s | 本地 | 42,582 seqs total → chr1 5,982 seqs / 4,970 genes；3,147,182 bytes `/tmp/chr1_OsIRGSP1058_proteins.fa` | 成功；chr1 蛋白 header 为 `Os01t...`/`gene:Os01g...` 形式 |
+| 蛋白结构域/功能位点 | 需要 InterProScan/Pfam/UniProt | — | — | — | **阻塞**：lab65 无 `interproscan.sh`/`hmmscan`/`fimo`；本地有 hmmer 3.4 但无 Pfam-A.hmm（EBI 当前 `Pfam-A.hmm.gz` 658MB，不宜在本次拉取）；本地 `tp/anno/db/proteindomain.db` 仅人类 ENST。可作为后续：下载 Pfam-A.hmm + `hmmscan --tblout` 或 InterProScan/UniProt 映射 |
+| PlantTFDB 映射 | 本地 Python 解析 TF FASTA/motif info | 0.91s | 本地 | 320,370 TF seqs total；Oryza genus 20,496；Oryza sativa 4,299；chr1 Os01g headers 353 / unique 274 genes；motif info 674 / Oryza 13 | 成功；Oryza genus 56 个 TF family（top: bHLH 1,885 / NAC 1,603 / ERF 1,281 / bZIP 1,193 / WRKY 1,168）；与 `genes.OsIRGSP1058.db` 名称直接匹配为 0，需通过 GFF3/alias 做 ID 转换（当前为不同 ID 体系） |
+| PlantCADB chr1 对照 | 本地 Python 流式扫描 3 个 BED.gz | ATAC 10.5s；associated genes 16.6s；footprints 54.41s（合计 81.51s） | 本地 | 文件 477MB / 664MB / 1.78GB | ATAC regions：总 18,065,954，chr1 2,116,169；associated genes：总 17,387,113，chr1 2,116,169；footprints：总 99,468,064，chr1 17,725,514；示例 `1 33200 33515 ATAC_1_1 ...`、`chr1 33200 33515 ... ATAC_1_1 LHY AT1G01060 ...`、`1 33211 33222 AT1G69780.1.MP00225 14.506 - ATAC_1_1`；**拟南芥数据**（AT 基因、chr1–5），不能直接用于水稻，仅作格式/对照展示 |
+
+### 15.5 汇总展示与示例
+
+1. **AF 分布（rice350 chr1，734,408 记录 / 774,825 等位基因）**
+   - `rare (<0.01)`：88,347；`low (0.01–0.05)`：128,430；`common (≥0.05)`：558,048；缺失 AF：0。
+2. **SnpEff vs VEP 影响等级对照（chr1）**
+   - SnpEff entry impacts：HIGH 4,878 / MODERATE 23,094；VEP CSQ entry impacts：HIGH 4,845 / MODERATE 23,063（差异约 0.5%–0.1%，方向与量级高度一致）。
+   - VEP 主要 consequence 示例：`upstream_gene_variant` 549,908、`downstream_gene_variant` 519,404、`intergenic_variant` 218,258、`intron_variant` 110,798、`3_prime_UTR_variant` 25,870、`missense_variant` 20,418、`synonymous_variant` 16,147、`5_prime_UTR_variant` 15,109、`frameshift_variant` 3,914。
+   - VEP 示例：`chr1:1098` 的 `TA>T` 得到 `upstream_gene_variant|MODIFIER||Os01g0100100|Transcript|Os01t0100100-01|protein_coding|||c.-2265delA|||||1884|1|...`（`CSQ` 字段）。
+3. **ANNOVAR 主要结果**
+   - 39,810 条 exonic 记录（含 `exonic;splicing` 25），exonic 变异分类见 15.4；ANNOVAR 输出 `output/chr1_annovar.OsIRGSP1058_multianno.txt` 与 `.vcf` 均为 530–535MB 级文件。
+   - 说明：ANNOVAR 的 refGene/mRNA 为 chr1 自建版本（6,308 transcripts/5,225 genes），mRNA 中 N→A 替换 1,001 处、29 个基因名去掉非法字符，148 个 transcript 被标记 ORF 潜在问题；这些是 chr1 自定义注释库的限制，需在文档/结果中注明。
+4. **保守性分值**
+   - PhastCons 中位 0.1167、均值 0.2211、最大 0.998；PhyloP 均值 -0.3603、正分值比例 49.97%、min -5.327/max 1.266；覆盖 86.78% 的 chr1 变异位点（未覆盖位置多为 assembly gap/N 或未在 bedGraph 覆盖区）。
+   - 示例（VCF POS / 1-based）：POS 1098 → PhastCons 0.00409、PhyloP -1.7947；POS 1318 → 0.00286 / -1.4083；POS 2097 → 0.61654 / 0.22867。
+5. **PlantTFDB / PlantCADB 结论**
+   - PlantTFDB：可用作水稻 TF 家族/序列/motif 资源（Oryza genus 56 个家族，20,496 条 TF 序列；Oryza sativa 4,299 条；chr1 `Os01g` 353 条头/274 个唯一基因；674 条 motif 元数据中 Oryza 仅 13 条），但需将 MSU/PlantTFDB IDs 映射到 `OsIRGSP1058` 的 `Os01g.../Os01t...` 体系；不是蛋白结构域注释来源。
+   - PlantCADB：本地三个文件全部为拟南芥（AT 基因、chr1–5）ATAC/关联基因/footprint，chr1 benchmark 已完成（见 15.4）但**不能直接用于水稻**，只能作为拟南芥数据或 BED/bedj/bigWig 轨道格式参考；水稻需要另找水稻 ATAC/footprint 数据。
+
+### 15.6 全量运行决策标准与结论
+
+决策标准（预先设定）：chr1 无致命错误、错误率 < 1%、注释覆盖可接受（参考基因/转录本 ≥ 90%）、外推全量单工具耗时 ≤ 约 8h、且与 SnpEff 抽样无系统性矛盾。
+
+- **VEP：GO（条件性）**。chr1 734,408 记录全部获得 CSQ，overlapped genes 5,324 / transcripts 6,360，`exit 0`；实测 307s（`--fork 16`，含 GFF/FASTA 启动开销）；按 `7,227,245 / 734,408 ≈ 9.84` 的输入记录比简单外推，全量处理约 50 分钟量级（按变异数 9.44 约 48 分钟，加启动/IO 预留），远低于 8h；磁盘需容纳约 6GB 级 VCF（chr1 591MB），`/data1` 2.6TB 足够。条件：全量前需要用全基因组 GFF3（不能只用 chr1）构建并排序/索引 GFF3，且准备全基因组 FASTA；当前 chr1 结果已验证 GFF/FASTA 流程可行。
+- **ANNOVAR：GO（条件性）**。chr1 `exit 0`，734,408 loci / 774,825 alt variants，耗时 132.36s，max RSS 约 1.05GB；按 `9.84×` 记录外推约 22 分钟量级（含固定开销），远低于 8h；输出约 1GB 级/chr1，全量磁盘约 10GB 级，`/data1` 足够。条件/注意：需扩展 chr1 的自定义 refGene/mRNA 到全基因组（并处理 ORF 警告、非法基因名、mRNA N 碱基），输入 9,187 个 invalid alt allele 需在正式结果中保留/过滤策略说明。
+- **PhastCons/PhyloP：可直接用于 chr1 范围 join**，chr1 覆盖 86.78%；可作为 INFO 字段或 bigWig 轨道；不是 gnomAD 的 pLI/LOEUF。
+- **蛋白结构域/功能位点：当前阻塞（NO-GO 直到补齐工具/数据库）**。需下载 Pfam-A.hmm（约 658MB）配合本地 hmmer 或安装 InterProScan，或使用 UniProt 映射；chr1 蛋白子集已准备好（5,982 序列/4,970 基因），补齐后可快速跑 chr1 子集验证。
+- **PlantTFDB：可用于 TF 分类/启动子 motif 分析（需 ID 映射）；PlantCADB：仅拟南芥对照，不可直接作为水稻注释（不作为水稻 GO 依据）。**
+
+后续建议：当前优先复用已完成的 SnpEff `ANN` + AF + PhyloP/PhastCons 接入 ProteinPaint（无需再跑 VEP/ANNOVAR 才能展示）；若需要 VEP 的 SIFT/HGVS 或 ANNOVAR 基因注释，按上述条件扩展全基因组注释库后在 lab65 跑全量（预计 VEP ~50min、ANNOVAR ~22min 量级，结合 `/data1` 磁盘与队列调度）。
