@@ -166,7 +166,7 @@ export class AppHeader {
 		// 1
 		headbox
 			.append('div')
-			.text('ProteinPaint')
+			.text('PlantOmicsBrowser')
 			.style('display', 'inline-block')
 			.style('padding', padw_lg)
 			.style('color', defaultcolor)
@@ -218,6 +218,10 @@ export class AppHeader {
 		const filterGenomes = Object.values(this.app.genomes).filter((g: any) => !g.hideOnClient) as ClientGenome[]
 		for (const n of filterGenomes) {
 			this.app.selectgenome.append('option').attr('n', n.name).text(`${n.species} ${n.name}`).property('value', n.name)
+		}
+		const defaultGenome = filterGenomes.find((g: any) => g.isdefault)
+		if (defaultGenome) {
+			this.app.selectgenome.property('value', defaultGenome.name)
 		}
 		this.app.genome_browser_btn = this.make_genome_browser_btn(this.app, headbox)
 

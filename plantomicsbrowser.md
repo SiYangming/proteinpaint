@@ -897,3 +897,11 @@ lab65 资源：128 CPU（Xeon Platinum 8352Y）、503GB 内存；当前 PATH 中
   - `client/src/block.js` 的 `to_proteinview()` 在从基因组浏览器点击基因/转录本打开蛋白页时，如果当前 block 没有 mds3 轨道，会从 `genome.datasets` 自动加入官方 mds3 数据集（`isMds`/`isMds3`，如 `RiceVarMap`），与从 `mds3=RiceVarMap` 入口打开一致。
   - 本地验证：`http://localhost:3456/?genome=OsIRGSP1058&block=1&position=chr1:25000-35000` 点击基因进入蛋白页后自动显示 `RiceVarMap`、`81 variants` 及变异图例。
   - 本地验证 sORF：`sORF_chr1_8893508_8893781` 显示 `sORF FEATURES: HMG14_17` 与 `PEPTIDE EVIDENCE: MHC Strong Binders`；`sORF_chr1_1614126_1614252` 显示 `TM Domain` 与 `MHC Strong Binders`。
+
+---
+
+## 19. 品牌更名与首页默认物种调整（2026-12-19）
+
+- 左上角品牌文字由 `ProteinPaint` 改为 `PlantOmicsBrowser`（`client/src/header/AppHeader.ts`），同时浏览器标题改为 `PlantOmicsBrowser`（`front/public/index.html` 与本地部署 `public/index.html`）。
+- 首页默认物种改为水稻：`serverconfig.json` 的 `defaultgenome` 从 `hg38` 改为 `OsIRGSP1058`；并在 `AppHeader.ts` 初始化基因组下拉框时按 `isdefault` 选中默认基因组，使首页下拉框默认显示 `rice OsIRGSP1058`、入口按钮显示 `OsIRGSP1058 genome browser`。
+- 两分法 LEGEND（`sORF FEATURES` / `PEPTIDE EVIDENCE`）与 genome browser 进入蛋白视图自动继承 `RiceVarMap` 的修复保持生效。
