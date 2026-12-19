@@ -3496,6 +3496,7 @@ seekrange(chr,start,stop) {
 			query: isoform
 		}
 		// bring along current tracks
+		let has_mds3 = false
 		for (const tk of this.tklst) {
 			if (fromgenetk && tk.tkid == fromgenetk.tkid) {
 				continue
@@ -3505,11 +3506,21 @@ seekrange(chr,start,stop) {
 				continue
 			}
 			if (tk.type == 'mds3') {
+				has_mds3 = true
 				arg.tklst.push(tk.duplicateTk())
 				continue
 			}
 			arg.tklst.push(tk)
 			console.log('tk used as-is')
+		}
+		if (!has_mds3 && this.genome.datasets) {
+			// genome browser may not have an mds3 track open; still bring along official genome datasets
+			// so a gene/protein view opened from the genome browser shows mutations like dataset entry does
+			for (const dslabel in this.genome.datasets) {
+				const ds = this.genome.datasets[dslabel]
+				if (!ds || !(ds.isMds || ds.isMds3) || ds.noHandleOnClient) continue
+				arg.tklst.push({ type: client.tkt.mds3, dslabel })
+			}
 		}
 		blockinit(arg)
 	}

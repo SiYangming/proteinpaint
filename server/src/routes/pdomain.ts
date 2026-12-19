@@ -39,7 +39,7 @@ function init({ genomes }) {
 				throw `isoforms[] has ${isoforms.length} isoforms, it must have ${maxIsoforms} or fewer`
 			const lst: any[] = []
 			for (const isoform of isoforms) {
-				if (g.genomicNameRegexp.test(isoform)) continue
+				if (g.genomicNameRegexp.test(isoform) && g.genomicNameRegexp.test(isoform.replace(/\+/g, ''))) continue
 				const tmp = g.proteindomain.getbyisoform.all(isoform)
 				// FIXME returned {data} is text not json
 				lst.push({

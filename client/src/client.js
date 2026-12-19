@@ -181,21 +181,27 @@ export function newpane(pm) {
 	return pp
 }
 
+export function domainkey(domain) {
+	return (domain.group ? domain.group + '|' : '') + domain.name + (domain.description || '')
+}
+
 export function getdomaintypes(gm) {
 	if (!gm.pdomains) return []
 
 	const types = new Map()
-	// k: domain.name+domain.description
+	// k: domain key (group + name + description)
 	// v: {} attributes of this type of domain
 
 	for (const i of gm.pdomains) {
-		const key = i.name + i.description
+		const key = domainkey(i)
 		if (types.has(key)) {
 			types.get(key).start = Math.min(types.get(key).start, i.start)
 		} else {
 			types.set(key, {
 				name: i.name,
 				description: i.description,
+				group: i.group,
+				feature_type: i.feature_type,
 				color: i.color,
 				start: i.start,
 				iscustom: i.iscustom,

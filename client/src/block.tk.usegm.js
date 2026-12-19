@@ -493,19 +493,22 @@ block:
 					const cdsstart = exoncdsstart + (r.reverse ? e[1] - stop : start - e[0])
 					const cdsstop = exoncdsstart + (r.reverse ? e[1] - start : stop - e[0])
 					for (const domain of gm.pdomains) {
-						if (domain.name + domain.description in gm.domain_hidden) {
+						if (gm.domain_hidden && client.domainkey(domain) in gm.domain_hidden) {
 							continue
 						}
 						const dstart = Math.max(cdsstart, (domain.start - 1) * 3)
 						const dstop = Math.min(cdsstop, domain.stop * 3)
 						if (dstart < dstop) {
-							tkg
+							const rect = tkg
 								.append('rect')
 								// FIXME assumed that the rglst can only be in 5'-3' order!!!
 								.attr('x', boxstart + (dstart - cdsstart) * block.exonsf)
 								.attr('width', Math.max(1, (dstop - dstart) * block.exonsf))
 								.attr('height', h)
 								.attr('fill', domain.color)
+							if (domain.group == 'PEPTIDE EVIDENCE') {
+								rect.attr('fill-opacity', 0.35)
+							}
 						}
 					}
 				}
@@ -885,7 +888,7 @@ function coord2legend(tk, event, r, start, stop, gm, block, h) {
 	if (p.aapos && gm.pdomains) {
 		table.table.style('margin-bottom', '5px')
 		for (const d of gm.pdomains) {
-			if (d.name + d.description in gm.domain_hidden) continue
+			if (gm.domain_hidden && client.domainkey(d) in gm.domain_hidden) continue
 			if (d.start <= p.aapos && d.stop >= p.aapos) {
 				const row = tk.tktip.d.append('div')
 				row.append('span').style('background-color', d.color).html('&nbsp;&nbsp;')
@@ -953,6 +956,11 @@ async function domainlegend(tk, block) {
 		tk.td_legend = td
 	}
 	tk.td_legend.selectAll('*').remove()
+	if (!tk.legendrows_extra) tk.legendrows_extra = new Map()
+	for (const [label, obj] of tk.legendrows_extra) {
+		obj.tr.remove()
+		tk.legendrows_extra.delete(label)
+	}
 
 	// get unique list of domain types from current gm (note that it may not cover all domains from all gm which could be minor issue)
 	// any customizations to the domains (visibility and color), apply to all gm
@@ -961,25 +969,26 @@ async function domainlegend(tk, block) {
 	const menuOptions = [
 		{
 			label: 'Hide',
-			hide: d => block.usegm.domain_hidden[d.key],
+			hide: d => block.usegm.domain_hidden && block.usegm.domain_hidden[d.key],
 			callback: d => {
 				for (const m of block.allgm) {
+					if (!m.domain_hidden) m.domain_hidden = {}
 					m.domain_hidden[d.key] = 1
 				}
 			}
 		},
 		{
 			label: 'Show',
-			hide: d => !block.usegm.domain_hidden[d.key],
+			hide: d => !(block.usegm.domain_hidden && block.usegm.domain_hidden[d.key]),
 			callback: d => {
 				for (const m of block.allgm) {
-					delete m.domain_hidden[d.key]
+					if (m.domain_hidden) delete m.domain_hidden[d.key]
 				}
 			}
 		},
 		{
 			label: 'Show All',
-			hide: () => !Object.keys(block.usegm.domain_hidden).length,
+			hide: () => !(block.usegm.domain_hidden && Object.keys(block.usegm.domain_hidden).length),
 			callback: () => {
 				for (const m of block.allgm) {
 					m.domain_hidden = {}
@@ -988,9 +997,13 @@ async function domainlegend(tk, block) {
 		},
 		{
 			label: 'Show only',
-			hide: () => Object.keys(block.usegm.domain_hidden).length == domainTypes.length - 1,
+			hide: () => {
+				const hiddenCount = block.usegm.domain_hidden ? Object.keys(block.usegm.domain_hidden).length : 0
+				return hiddenCount == domainTypes.length - 1
+			},
 			callback: d => {
 				for (const m of block.allgm) {
+					if (!m.domain_hidden) m.domain_hidden = {}
 					delete m.domain_hidden[d.key]
 					for (const c of domainTypes) {
 						if (c.key != d.key) m.domain_hidden[c.key] = 1
@@ -999,114 +1012,133 @@ async function domainlegend(tk, block) {
 			}
 		}
 	]
-	const legendRows = tk.td_legend
-		.selectAll('div')
-		.data(domainTypes)
-		.enter()
-		.append('div')
-		.classed('sjpp-domain-legend-item', true)
-		.style('margin', block.legend.vpad + ' 0px 8px 0px')
 
-	legendRows.append('span').style('padding', '5px 0px').style('margin-right', '10px')
-
-	//sja_clb class adds the background color hover effect
-	const clickableRow = legendRows.append('span').classed('sja_clb', true)
-
-	//Color box
-	const colorbox = clickableRow
-		.append('span')
-		.style('background-color', d => d.fill)
-		.html('&nbsp;&nbsp;&nbsp;')
-		.style('margin-right', '10px')
-
-	//Domain name
-	const name = clickableRow
-		.append('span')
-		.text(d => d.name)
-		.style('text-decoration', d => (block.usegm.domain_hidden[d.key] ? 'line-through' : 'none'))
-		.style('color', default_text_color)
-		.style('margin-right', '10px')
-
-	//Domain description
-	const description = clickableRow
-		.append('span')
-		.text(d => d.description)
-		.style('text-decoration', d => (block.usegm.domain_hidden[d.key] ? 'line-through' : 'none'))
-		.style('color', default_text_color)
-		.style('font-size', '.7em')
-		.style('margin-right', '10px')
-
-	clickableRow.on('click', async (event, domaintype) => {
-		block.tip.clear().showunder(event.target)
-
-		//Dynamically add options from the array above
-		await block.tip.d
-			.selectAll('div')
-			.data(menuOptions.filter(o => !o.hide(domaintype)))
+	const renderTypes = (td, types) => {
+		const legendRows = td
+			.selectAll('div.sjpp-domain-legend-item')
+			.data(types)
 			.enter()
 			.append('div')
-			.style('border-radius', '0px')
-			.classed('sja_menuoption', true)
-			.text(o => o.label)
-			.on('click', (event, option) => {
-				event.stopPropagation()
-				option.callback(domaintype)
-				updateItems()
+			.classed('sjpp-domain-legend-item', true)
+			.style('margin', block.legend.vpad + ' 0px 8px 0px')
 
-				// Destroy menu and re-render the visualization
-				block.tip.hide()
-				gmtkrender(tk, block)
-			})
+		legendRows.append('span').style('padding', '5px 0px').style('margin-right', '10px')
 
-		// Add color picker seperately to accommodate rendering needs
-		if (!block.usegm.domain_hidden[domaintype.key]) {
-			block.tip.d
+		//sja_clb class adds the background color hover effect
+		const clickableRow = legendRows.append('span').classed('sja_clb', true)
+
+		//Color box
+		const colorbox = clickableRow
+			.append('span')
+			.style('background-color', d => (block.usegm.domain_hidden && block.usegm.domain_hidden[d.key] ? 'transparent' : d.fill))
+			.html('&nbsp;&nbsp;&nbsp;')
+			.style('margin-right', '10px')
+
+		//Domain name
+		clickableRow
+			.append('span')
+			.text(d => d.name)
+			.style('text-decoration', d => (block.usegm.domain_hidden && block.usegm.domain_hidden[d.key] ? 'line-through' : 'none'))
+			.style('color', default_text_color)
+			.style('margin-right', '10px')
+
+		//Domain description
+		clickableRow
+			.append('span')
+			.text(d => d.description)
+			.style('text-decoration', d => (block.usegm.domain_hidden && block.usegm.domain_hidden[d.key] ? 'line-through' : 'none'))
+			.style('color', default_text_color)
+			.style('font-size', '.7em')
+			.style('margin-right', '10px')
+
+		clickableRow.on('click', async (event, domaintype) => {
+			block.tip.clear().showunder(event.target)
+
+			//Dynamically add options from the array above
+			await block.tip.d
+				.selectAll('div')
+				.data(menuOptions.filter(o => !o.hide(domaintype)))
+				.enter()
 				.append('div')
-				.text('Color: ')
-				.style('margin', '10px')
-				.append('input')
-				.attr('type', 'color')
-				.attr('value', domaintype.fill)
-				.style('margin-left', '5px')
-				.on('change', event => {
-					domaintype.fill = event.target.value
-					for (const p of block.allgm) {
-						// a gm may have more than 1 domain instances of this type. thus use .filter() to find all of them but not .find() to find only 1st one
-						p.pdomains
-							.filter(pd => pd.name + pd.description == domaintype.key)
-							.forEach(i => (i.color = event.target.value))
-					}
-					updateItems()
-					// Same as above
+				.style('border-radius', '0px')
+				.classed('sja_menuoption', true)
+				.text(o => o.label)
+				.on('click', (event, option) => {
+					event.stopPropagation()
+					option.callback(domaintype)
+
+					// Destroy menu and re-render the visualization
 					block.tip.hide()
+					domainlegend(tk, block)
 					gmtkrender(tk, block)
 				})
-		}
-	})
-	/* Add links dynamically to the row from the array above
-		in a separate span. The hover effect will not apply to 
-		this span. */
-	legendRows.append('span').each(function (domaintype) {
-		const holder = d3select(this)
-		for (const link of domainLinks) {
-			if (domaintype[link.key]) {
-				holder
-					.append('a')
-					.attr('href', link.makelink(domaintype))
-					.attr('target', '_blank')
-					.text(link.txt ? link.txt(domaintype) : link.key)
-					.style('font-size', '.7em')
-					.style('padding-right', '10px')
-			}
-		}
-	})
 
-	//Updates the styling of the domain legend items based on the current hidden domains
-	const updateItems = () => {
-		const isHidden = domaintype => block.usegm.domain_hidden && block.usegm.domain_hidden[domaintype.key]
-		colorbox.style('background-color', d => (isHidden(d) ? 'transparent' : d.fill))
-		name.style('text-decoration', d => (isHidden(d) ? 'line-through' : 'none'))
-		description.style('text-decoration', d => (isHidden(d) ? 'line-through' : 'none'))
+			// Add color picker seperately to accommodate rendering needs
+			if (!(block.usegm.domain_hidden && block.usegm.domain_hidden[domaintype.key])) {
+				block.tip.d
+					.append('div')
+					.text('Color: ')
+					.style('margin', '10px')
+					.append('input')
+					.attr('type', 'color')
+					.attr('value', domaintype.fill)
+					.style('margin-left', '5px')
+					.on('change', event => {
+						domaintype.fill = event.target.value
+						for (const p of block.allgm) {
+							// a gm may have more than 1 domain instances of this type. thus use .filter() to find all of them but not .find() to find only 1st one
+							p.pdomains
+								.filter(pd => client.domainkey(pd) == domaintype.key)
+								.forEach(i => (i.color = event.target.value))
+						}
+						// Same as above
+						block.tip.hide()
+						domainlegend(tk, block)
+						gmtkrender(tk, block)
+					})
+			}
+		})
+		/* Add links dynamically to the row from the array above
+			in a separate span. The hover effect will not apply to 
+			this span. */
+		legendRows.append('span').each(function (domaintype) {
+			const holder = d3select(this)
+			for (const link of domainLinks) {
+				if (domaintype[link.key]) {
+					holder
+						.append('a')
+						.attr('href', link.makelink(domaintype))
+						.attr('target', '_blank')
+						.text(link.txt ? link.txt(domaintype) : link.key)
+						.style('font-size', '.7em')
+						.style('padding-right', '10px')
+				}
+			}
+		})
+	}
+
+	// group by feature group; ungrouped domains go to PROTEIN row
+	const groups = new Map()
+	groups.set('PROTEIN', [])
+	for (const d of domainTypes) {
+		const g = d.group || 'PROTEIN'
+		if (!groups.has(g)) groups.set(g, [])
+		groups.get(g).push(d)
+	}
+	const groupOrder = ['PROTEIN', 'sORF FEATURES', 'PEPTIDE EVIDENCE']
+	const orderedGroups = [...groups.entries()].sort((a, b) => {
+		const ia = groupOrder.indexOf(a[0])
+		const ib = groupOrder.indexOf(b[0])
+		return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib)
+	})
+	for (const [label, types] of orderedGroups) {
+		if (label == 'PROTEIN') {
+			renderTypes(tk.td_legend, types)
+		} else {
+			const [tr, td] = legend_newrow(block, label)
+			tk.legendrows_extra.set(label, { tr, td })
+			renderTypes(td, types)
+		}
 	}
 
 	if (block.usegm.coding && block.usegm.coding.length > 0) {

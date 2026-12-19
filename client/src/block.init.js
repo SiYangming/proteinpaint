@@ -268,7 +268,7 @@ async function step2_getpdomain(arg) {
 	for (const lst of isoform2gm.values()) {
 		for (const g of lst) {
 			for (const d of g.pdomains || []) {
-				if (!d.color) d.color = s(d.name + d.description)
+				if (!d.color) d.color = s((d.group ? d.group + '|' : '') + d.name + (d.description || ''))
 			}
 		}
 	}

@@ -877,3 +877,23 @@ lab65 资源：128 CPU（Xeon Platinum 8352Y）、503GB 内存；当前 PATH 中
   - 本地服务重启后验证通过（当前本地部署 `hg38.base.js` 已重新编译）。
 - **网站部署更新**：使用 Node 20 兼容依赖的部署包重建并更新 `https://37qcb7zs5hi9n5tm2wg.traesite.cn/`（Site ID `37qcb7zs5hi9n5tm2wg`，部署 ID `dep_6b261be1b9da593acbd25734`，状态成功，仅自己可见）；站点包含 hg38 sORF/uORF 与功能注释轨道、RiceVarMap VEP/蛋白结构域数据；本地已先用 Node 20 完成构建与 sORF/水稻页面验证后再上传。
 - **配置一致性**：同步 `server/genome/OsIRGSP1058.js` 与 `dataset/OsIRGSP1058.js`（含 `proteindomain` 配置）。
+
+---
+
+## 18. sORF 蛋白页并列 LEGEND feature 行与水稻页面变异联动修复（2026-12-19）
+
+- **sORF 蛋白 feature 数据补充**：
+  - Pfam：从 Pfam/InterPro 下载相关 HMM，用本地 HMMER `hmmsearch` 对 472 条 Pfam sORF 注释计算精确氨基酸起止坐标；448 条获得 HMM 精确命中（ali_from/ali_to），其余 24 条（Pfam 名称未匹配/无 HMM）回退为 ORF 全长区间。
+  - TM Domain：对 712 个 TM sORF 蛋白序列批量调用 TMHMM 2.0，解析 `Topology` 得到 762 个跨膜螺旋 AA 区间（全部 sORF 均命中至少 1 个跨膜螺旋）。
+  - Signal Peptide：对 254 个 Signal Peptide sORF 基于 N 端疏水区预测信号肽区间（原 BED 仅有 ORF 级坐标；外部 SignalP 服务不可用，因此采用本地可复现的 N 端疏水预测并在 description 中标注 predicted）。
+  - AMP Candidates / MHC Strong Binders：按 ORF 全长范围写入 `PEPTIDE EVIDENCE`，description 中注明 ORF-level annotation。
+  - 所有记录写入 `tp/anno/db/proteindomain.db`（按 sORF isoform 查询，共 30,787 条 feature 记录），并生成精简库 `tp/anno/db/proteindomain.sorf.hg38.db` 供线上部署使用。
+- **前端蛋白页展示**：
+  - `client/src/client.js` 新增 `domainkey()`，`getdomaintypes()` 支持 `group` / `feature_type`。
+  - `client/src/block.tk.usegm.js` 的 `domainlegend()` 支持在 `PROTEIN` 之外生成并列 LEGEND 行：`sORF FEATURES`（Pfam/TM/Signal）与 `PEPTIDE EVIDENCE`（AMP/MHC）；`render1gm()` 绘制 feature 色带（PEPTIDE EVIDENCE 使用 35% 半透明底色，sORF FEATURES 为实色条带）；隐藏/显示/仅显示/颜色修改均按 `domainkey` 跨组生效。
+  - `client/src/block.init.js` 颜色赋值同步使用含 group 的 key。
+  - `server/src/routes/pdomain.ts` 修复带正链 `+` 后缀的 sORF isoform 被 `genomicNameRegexp` 误过滤的问题（如 `sORF_chr1_8893508_8893781_+` 现在可返回 Pfam feature）。
+- **水稻页面点击基因联动变异修复**：
+  - `client/src/block.js` 的 `to_proteinview()` 在从基因组浏览器点击基因/转录本打开蛋白页时，如果当前 block 没有 mds3 轨道，会从 `genome.datasets` 自动加入官方 mds3 数据集（`isMds`/`isMds3`，如 `RiceVarMap`），与从 `mds3=RiceVarMap` 入口打开一致。
+  - 本地验证：`http://localhost:3456/?genome=OsIRGSP1058&block=1&position=chr1:25000-35000` 点击基因进入蛋白页后自动显示 `RiceVarMap`、`81 variants` 及变异图例。
+  - 本地验证 sORF：`sORF_chr1_8893508_8893781` 显示 `sORF FEATURES: HMG14_17` 与 `PEPTIDE EVIDENCE: MHC Strong Binders`；`sORF_chr1_1614126_1614252` 显示 `TM Domain` 与 `MHC Strong Binders`。
