@@ -809,3 +809,32 @@ lab65 资源：128 CPU（Xeon Platinum 8352Y）、503GB 内存；当前 PATH 中
 - **PlantTFDB：可用于 TF 分类/启动子 motif 分析（需 ID 映射）；PlantCADB：仅拟南芥对照，不可直接作为水稻注释（不作为水稻 GO 依据）。**
 
 后续建议：当前优先复用已完成的 SnpEff `ANN` + AF + PhyloP/PhastCons 接入 ProteinPaint（无需再跑 VEP/ANNOVAR 才能展示）；若需要 VEP 的 SIFT/HGVS 或 ANNOVAR 基因注释，按上述条件扩展全基因组注释库后在 lab65 跑全量（预计 VEP ~50min、ANNOVAR ~22min 量级，结合 `/data1` 磁盘与队列调度）。
+
+---
+
+## 16. RiceVarMap 蛋白信息增强（2026-12-19）
+
+根据“页面没有 protein 信息”的反馈，已同时补充**蛋白变化注释**与**蛋白结构域轨道**。
+
+### 16.1 变异蛋白变化（VEP 116.3）
+
+- 在 lab65 使用已安装的 `env_vep2` 对 RiceVarMap 的 6,984 个变异运行 VEP（chr1+chr2 自定义 GFF3 + `OsIRGSP1058.gz` FASTA），耗时约 4.11s，全部 6,984 条记录产出 `CSQ`。
+- 将 VEP CSQ 代表性（最高影响）结果提取为 INFO 字段并按 ALT 写入 BCF：
+  - `VEP_CONSEQ`、`VEP_IMPACT`、`VEP_GENE`、`VEP_TRANSCRIPT`、`VEP_HGVSC`、`VEP_HGVSP`、`VEP_PROTEIN_POSITION`、`VEP_AMINO_ACIDS`；
+  - 保留 VEP `CSQ` 供 ProteinPaint `parse_CSQ` 生成 `mname`/蛋白变化（如 `p.Ala147Val`）；
+  - `VEP_HGVSP/HGVSC` 去掉 transcript 前缀并做 URL 解码（如 `p.Ser188=`）。
+- 数据路径：`tp/OsIRGSP1058/ricevarmap.OsIRGSP1058.bcf.gz`（269KB，含 CSQ，6,984 记录）及索引；同步到 `tp-local/OsIRGSP1058/`。
+- 数据集配置 `server/dataset/ricevarmap.OsIRGSP1058.ts`（同步生成 `.js` 并部署）新增 `infoFields`：`VEP_IMPACT`（HIGH/MODERATE/LOW/MODIFIER 分类）、`VEP_CONSEQ`、`VEP_GENE`、`VEP_HGVSP`、`VEP_HGVSC`、`VEP_PROTEIN_POSITION`，并更新 dsinfo 的功能注释来源。
+
+### 16.2 蛋白结构域/功能位点轨道（InterProScan + proteindomain.db）
+
+- 从 `tp/anno/Oryza_sativa.IRGSP-1.0.62.gff3.gz` 导出 RiceVarMap 变异覆盖区域（chr1:1-140,000、chr2:1-140,000）的 **49 个基因、59 条蛋白**，通过 EBI InterProScan REST（PfamA、SMART、CDD、ProSiteProfiles、SuperFamily、MobiDBLite）完成结构域预测；结果 337 条命中，其中保留除 MobiDBLite 外的结构域/家族命中，构建 `tp/anno/db/proteindomain.OsIRGSP1058.db`（40 个蛋白有结构域，364 行，包含 `transcript:Os01t...` 与原始 ID 两种键；92KB）。
+- 在 `dataset/OsIRGSP1058.js`（仓库 + `tp/dataset` + `tp-local/dataset`）新增：
+  ```js
+  proteindomain: {
+    dbfile: "anno/db/proteindomain.OsIRGSP1058.db",
+    statement: "select data from domain where isoform=? collate nocase"
+  }
+  ```
+- 验证：`POST /pdomain` 返回 `SPL`（`transcript:Os01t0100900-01`）的 `PLP-dependent transferases`（SUPERFAMILY, 88-502）、`Pyridoxal-dependent decarboxylase conserved domain`（Pfam, 167-444）及 `RPS5`（`transcript:Os01t0100700-01`）的 `Ribosomal protein S7p/S5e` 等；浏览器 `/?genome=OsIRGSP1058&gene=SPL&mds3=RiceVarMap` 页面已显示结构域 legend，以及 `p.Leu145=`、`p.Lys148Asn` 等 HGVSp 和 `VEP impact` 图例（35 MODIFIER / 4 LOW / 3 MODERATE）。
+- 说明：当前结构域数据库仅覆盖 RiceVarMap 变异所在的 chr1/chr2 近端区域 49 个基因（后续可按同样 InterProScan/批量流程扩展全基因组）；MobiDBLite 无序区命中未纳入蛋白结构域轨道。

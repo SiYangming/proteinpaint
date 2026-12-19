@@ -5,6 +5,10 @@ var OsIRGSP1058_default = {
     dbfile: "anno/genes.OsIRGSP1058.db",
     //hasIdeogram: false
   },
+  proteindomain: {
+    dbfile: "anno/db/proteindomain.OsIRGSP1058.db",
+    statement: "select data from domain where isoform=? collate nocase"
+  },
   tracks: [],
   tracks: [
     {
