@@ -838,3 +838,15 @@ lab65 资源：128 CPU（Xeon Platinum 8352Y）、503GB 内存；当前 PATH 中
   ```
 - 验证：`POST /pdomain` 返回 `SPL`（`transcript:Os01t0100900-01`）的 `PLP-dependent transferases`（SUPERFAMILY, 88-502）、`Pyridoxal-dependent decarboxylase conserved domain`（Pfam, 167-444）及 `RPS5`（`transcript:Os01t0100700-01`）的 `Ribosomal protein S7p/S5e` 等；浏览器 `/?genome=OsIRGSP1058&gene=SPL&mds3=RiceVarMap` 页面已显示结构域 legend，以及 `p.Leu145=`、`p.Lys148Asn` 等 HGVSp 和 `VEP impact` 图例（35 MODIFIER / 4 LOW / 3 MODERATE）。
 - 说明：当前结构域数据库仅覆盖 RiceVarMap 变异所在的 chr1/chr2 近端区域 49 个基因（后续可按同样 InterProScan/批量流程扩展全基因组）；MobiDBLite 无序区命中未纳入蛋白结构域轨道。
+
+### 16.3 SPL/RPS5 蛋白结构域未在蛋白轨道显示的原因与修复（2026-12-19）
+
+- **现象**：`POST /pdomain` 与页面 PROTEIN legend 均能返回/列出 SPL（`PLP-dependent transferases` 88-502、`Pyridoxal-dependent decarboxylase conserved domain` 167-444）和 RPS5（`uS7_Eukaryote`、`Ribosomal protein S7`、`Ribosomal protein S7p/S5e` 13-200/40-200）的结构域，但主蛋白轨道只显示灰色条、无结构域色块，且坐标刻度显示 `RNA bp len` 而非 `Protein length`。因此不是“没有结构域”，而是基因模型缺少 CDS 信息导致未按蛋白模式渲染。
+- **根因**：`tp/tools/build_genedb_from_gff3.py` 仅解析 `gene/mRNA/exon`，忽略 `CDS` 与 UTR 特征，且直接保存 GFF3 的 1-based inclusive 坐标，未转换为 ProteinPaint 基因模型要求的 0-based half-open 坐标。`/genelookup` 返回的 genemodel 因而缺少 `coding`、`cdslen`、`codingstart`、`codingstop`、`utr5`、`utr3`；客户端 `block.init` 在 `model.cdslen` 为空时把 `gmmode` 默认设为 `exononly`（RNA），而 `block.tk.usegm.js` 的 `render1gm()` 只在 `if (gm.coding)` 循环内绘制 protein domain 矩形，所以 legend 有结构域但轨道不画。
+- **修复**：
+  - 更新 `tp/tools/build_genedb_from_gff3.py`：解析 `CDS` 与 UTR，统一转换为 0-based half-open；`exon/coding/utr5/utr3/intron` 按转录方向 5'→3' 排序（负链降序）；计算 `cdslen`、`codingstart`、`codingstop`；优先 `Ensembl_canonical` 设为 `isdefault`；修正 description 误取上一行属性变量的问题。
+  - 重建 `tp/anno/genes.OsIRGSP1058.db`（42,584 个转录本，42,582 个含 CDS；SPL 15 个 coding exon / cdslen 1,620 / 540 aa，RPS5 4 个 coding exon / cdslen 603 / 201 aa），同步到 `proteinpaintbrowser/tp-local/anno/genes.OsIRGSP1058.db`，旧库备份为 `genes.OsIRGSP1058.db.bak.20261219`，重启服务（PID 71240）。
+- **验证**：
+  - `/genelookup`（SPL）返回 `coding`、`cdslen:1620`、`codingstart:35742`、`codingstop:41007`、`utr5`、`utr3`；
+  - 浏览器页面刻度变为 `Protein length`；SPL 蛋白轨道出现结构域色块（88-502、167-444），RPS5 出现 13-200/40-200 结构域色块；legend 正常；蛋白变化（如 SPL `p.Leu145=`、`p.Lys148Asn`、`p.Ala180Thr`，RPS5 `p.Ile124=`、`p.Arg160=`）按蛋白坐标定位；SPL 仅 favicon 404，RPS5 无 console 错误。
+  - 结构域数据库仍只覆盖 RiceVarMap 变异所在 chr1/chr2 近端 49 个基因，后续可按相同流程扩展至全基因组。
