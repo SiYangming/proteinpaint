@@ -589,3 +589,116 @@ npm run lint
 - API：`POST /termdb/mds3`（`dslabel=RiceVarMap`, `chr1:1-150000`）返回 2000 个 skewer 变异（服务端上限），`mclass2variantcount` 正常。
 - 浏览器：`/?genome=OsIRGSP1058&gene=RPS5&mds3=RiceVarMap` 渲染 15 个变异，legend 显示 `Allele frequency class: 8 Common / 5 Low frequency / 2 Rare`；首页 `RiceVarMap` 按钮 → 搜索 `RPS5` → 结果与 `Run Result from URL` 均正常，无新 console error（仅既有 favicon 404）。
 - 未验证项：`chr3-chr12` 暂无变异数据（当前仅取 chr1-chr2 子集）；后续可按相同方式扩展完整子集或接入 RiceVarMap 全量 VCF。
+
+---
+
+## 14. 水稻功能注释、频率参考与进化保守性数据规划（2026-12-19）
+
+### 14.1 gnomAD 与水稻/其他物种替代思路
+
+gnomAD（Genome Aggregation Database）聚合大规模人群测序数据，核心提供两类能力：
+1. **人群频率**：AF、AC/AN、纯合/杂合计数、群体分层频率等，用于区分常见多态与罕见变异；
+2. **基因约束指标**：pLI、LOEUF、missense Z-score 等，用于评估基因对功能缺失变异的耐受性。
+
+gnomAD 是人类遗传资源，水稻没有直接等价版本，需拆成三类替代：
+
+| gnomAD 能力 | 水稻可用资源 | 其他物种/通用资源 |
+| --- | --- | --- |
+| 等位基因频率/计数 | rice4k（4000 份材料，已接入 RiceVarMap）、3K-RGP、RiceVarMap、本地 `9311_HHZ_350`（271 个样本，含 `AC/AF/AN`） | Arabidopsis 1001 Genomes、玉米 Maize G3、小麦 10+ Wheat Genomes、Ensembl Plants Variation |
+| 变异后果 | SnpEff `ANN`（已有）、Ensembl Plants VEP、ANNOVAR | SnpEff/VEP 都支持植物 |
+| 基因约束 | 无直接 pLI/LOEUF；用群体频率谱、高影响变异比例、禾本科保守性（PhyloP/PhastCons/GERP）、突变体表型/必需基因数据近似 | 植物通用做法：群体频率 + 进化保守性 + 突变体/功能实验 |
+
+结论：RiceVarMap 页面应使用中性字段（`AF`、`Allele frequency class`、`SnpEff Impact`、`PhyloP/PhastCons`），不要套用 `Pathogenic/Benign` 或 `pLI/LOEUF` 等人类临床/约束标签。
+
+### 14.2 rice350_9311_HHZ 数据盘点（lab65）
+
+路径：`lab65:/data1/users/siyangming/PlantOmicsBrowser/rice350_9311_HHZ/`
+
+- `9311_HHZ_350_annotated.vcf.gz`（9.2GB；文件名尾部含不可见非断行空格 `\u00a0`，脚本中建议用通配符或先重命名）
+  - VCF 头部字段：`AC/AF/AN/DP/FS/MQ/MQRankSum/QD/SOR` 等质控与频率字段；
+  - SnpEff 5.4c `ANN` 字段：`Allele | Annotation | Annotation_Impact | Gene_Name | Gene_ID | Feature_Type | Feature_ID | HGVS.c | HGVS.p | ...`；
+  - 实际样本列 **271 个**（文件名中的 350 与样本数不一致），`AN` 约 500–700；
+  - contig 为 `Chr1`…`Chr12`（大写 C），与 `OsIRGSP1058` 的 `chr1`…`chr12` 不一致，接入 ProteinPaint 前需统一小写；
+  - 目前未见 `.tbi/.csi` 索引，使用时需 bgzip/tabix 或先取子集。
+- `9311_HHZ_350_snpeff_summary.html`
+  - 处理变异 7,227,245 个：SNP 5,962,859、INS 685,088、DEL 579,298；
+  - 影响等级统计：HIGH 39,920、MODERATE 182,523、LOW 158,912、MODIFIER 14,902,415。
+- `9311_HHZ_350_snpeff_summary.genes.txt`：按基因汇总的 SnpEff 统计，可用于筛选候选基因。
+- 其他文件：PLINK QC/关联分析文件（`.bed/.bim/.fam`、GWAS 结果、manhattan/qq 图）属于后续 GWAS 数据，不是变异注释核心。
+
+建议：取区域子集并转 sites-only BCF（去掉 271 个样本的 GT 列），解析 `ANN` 关键字段为 INFO，配合 `AF/AC/AN` 作为新的渲染数据集（如 `Rice350`）或附加到 RiceVarMap。
+
+### 14.3 PlantCADB 与 PlantTFDB 评估
+
+本地目录检查结果：
+
+- `/Users/siyangming/Downloads/PlantCADB`
+  - `Whole_Chromatin_Accessibility_regions.bed.gz`（455MB）
+  - `Whole_Chromatin_Accessibility_regions_AssociatedGenes.bed.gz`（633MB）
+  - `Whole_Chromatin_Accessibility_regions_footprint.bed.gz`（1.7GB）
+  - `PlantTFDB_TF_binding_motifs_from_experiments_information.txt`（44KB）
+  - 内容为 ATAC 染色质可及性区域、关联基因和 TF footprint；检查到的基因 ID 为 `AT1G...`（拟南芥），染色体为 1–5。
+  - **结论**：可用于拟南芥调控区展示或作为 BED 轨道格式模板；不能直接用于水稻坐标，也不是蛋白结构域/功能位点注释。若需水稻同类数据，需另找水稻 ATAC-seq/ChIP-seq/footprint 数据并转换到 `OsIRGSP1058` 坐标。
+
+- `/Users/siyangming/Downloads/PlantTFDB`
+  - `PlantTFDB-all_TF_pep.fas.gz`（70MB）：包含 Oryza 相关 TF 肽段约 20,496 条；
+  - `PlantTFDB_TF_binding_motifs_from_experiments.gz`（115KB）：实验 TF binding motifs；
+  - `PlantTFDB_TF_binding_motifs_from_experiments_information.txt` 中 motif 多数为拟南芥（612 条），水稻 japonica 约 12 条、indica 约 1 条。
+  - **结论**：可用于水稻 TF 家族分类、TF 序列提取、启动子 motif 扫描（FIMO 等）；不是 P53 类蛋白结构域/位点注释来源；使用前需要把 `LOC_Os...` 等 ID 映射到 `OsIRGSP1058` 的 `Os01g.../Os01t...`。
+
+### 14.4 PhastCons / PhyloP 数据（lab3）
+
+用户提及的路径实际位于 **lab3**：
+`/data2/users/guoyuan/evolution/cs2/fa/ath_fa/`
+
+该目录主要是 uORF 相关 FASTA 和 `sun_uorf/` 分析结果，其中包含：
+- `sun_uorf/Osj_PhastCons_1based.parquet`（3.8GB）
+- `sun_uorf/Osj_PhyloP_1based.parquet`（1.9GB）
+
+原始 bedGraph 文件（lab3）：
+- `/data2/users/guoyuan/other_db/PlantRegMap/Ath_PhastCons.bedGraph.gz`（1.5GB）
+- `/data2/users/guoyuan/other_db/PlantRegMap/Osj_PhastCons.bedGraph.gz`（4.2GB）
+- `/data2/users/guoyuan/other_db/Ath_PhyloP.bedGraph.gz`（1.2GB）
+- `/data2/users/guoyuan/other_db/osa_PhyloP.gz`（594MB）
+
+格式与可用性：
+- bedGraph 为 4 列 `Chr start end score`，逐碱基（如 `Chr1 1029 1030 0.115...`），起点为 **0-based 半开区间**；`sun_uorf/save_*_as_parquet.py` 将 `start+1` 转为 1-based 位置；
+- 染色体为 `Chr1`…，需改为 `chr1`… 以匹配 `OsIRGSP1058`；长度与基因组一致（chr1=43,270,923 等）；
+- **可以用于水稻**：
+  1. 作为变异注释字段：按 `(chr, pos)` 给 VCF/BCF 增加 `PhyloP`、`PhastCons` INFO（注意 VCF POS 为 1-based，ProteinPaint mds3 API 返回的 `pos` 是 `POS-1`）；
+  2. 作为基因组浏览器保守性轨道：将 bedGraph 转 bigWig 后挂到 genome tracks；文件很大（逐碱基），应按染色体/区间取子集后再加载。
+- 注意：PhyloP/PhastCons 是进化保守性分值（正 PhyloP/接近 1 的 PhastCons 表示更保守），不是 gnomAD 的 pLI/LOEUF；用于变异优先级与功能约束辅助判断。
+
+### 14.5 水稻蛋白序列资源
+
+本地已有：
+`/Users/siyangming/Desktop/genomics-data/rna_www/RawData/Oryza_sativa.IRGSP-1.0.pep.all.fa.gz`（8.7MB，42,582 条蛋白序列，Ensembl Plants 风格 header：`cds-CAA33989.1 ... gene:gene-rps2 transcript:transcript-rps2 ...`）。
+
+- 可用于 InterProScan/Pfam/CD-Search/UniProt mapping，获取 P53 类结构域/功能位点等价注释；
+- 需要 ID 映射到 `OsIRGSP1058` 的 `Os01g/Os01t` 体系（可用 GFF3/refGene 或 Ensembl Plants 映射）；
+- `PlantTFDB-all_TF_pep.fas.gz` 只覆盖 TF，非全蛋白，但适合 TF 家族分析；
+- 变异后果不需要重新推导蛋白：SnpEff `ANN` 已基于 `Oryza_sativa` 注释输出 `HGVS.c/HGVS.p` 和 `Annotation_Impact`。
+
+### 14.6 VEP / ANNOVAR / SnpEff 运行时间评估
+
+lab65 资源：128 CPU（Xeon Platinum 8352Y）、503GB 内存；当前 PATH 中未发现 `vep`/`table_annovar.pl`/`snpEff`，运行前需准备工具、注释数据库/缓存和索引。
+
+针对 `9311_HHZ_350_annotated.vcf.gz`（约 7.23M 变异，271 样本，9.2GB）：
+
+| 步骤 | 估计耗时（粗略） | 说明 |
+| --- | --- | --- |
+| 预处理（解压/染色体重命名/拆多等位/子集/sites-only/索引） | 20–45 分钟 | 强烈建议先去掉 271 个样本 genotype 列，减少 I/O |
+| VEP（Ensembl Plants IRGSP-1.0 cache，离线，`--fork 16` 左右） | 全量约 1–3 小时；chr1 子集约 10–25 分钟 | 取决于是否已有 Oryza sativa cache、是否输出 HGVS/额外插件；无 cache 需下载或自建 |
+| ANNOVAR（`table_annovar.pl` + 自建 refGene + 1–3 个数据库） | 全量约 1–3 小时；chr1 子集约 10–20 分钟 | ANNOVAR 多为单进程/逐库执行；多等位拆分和 I/O 会影响；水稻 IRGSP-1.0 没有现成标准 refGene 时需先由 GFF3 构建 |
+| SnpEff | 已完成 | `9311_HHZ_350_annotated.vcf.gz` 已有 ANN 结果，优先复用 |
+| 附加保守性注释（PhyloP/PhastCons） | 视区间而定，子集通常数分钟 | 按位置 join bedGraph/parquet，建议按 chr1–chr2 或基因区间做 |
+
+建议：先在 chr1 子集上 benchmark 1%–5% 数据，再决定是否全量跑 VEP/ANNOVAR；由于已有 SnpEff，优先把 SnpEff ANN + AF + PhyloP/PhastCons 做成子集接入 ProteinPaint，VEP/ANNOVAR 仅在需要 SIFT/PolyPhen 或额外数据库注释时再补跑。
+
+### 14.7 建议实施路线
+
+1. **变异注释数据集**：从 `9311_HHZ_350_annotated.vcf.gz` 取 chr1–chr2 或目标基因区间 → `Chr` 规范为 `chr` → 解析 `ANN` 提取 `Annotation`/`Annotation_Impact`/`Gene_Name`/`HGVS.p` → 保留 `AF/AC/AN` → 输出 sites-only BCF；以 `Rice350`（或扩展 `RiceVarMap`）MDS3 数据集接入 ProteinPaint。
+2. **保守性分值**：用 lab3 的 `Osj_PhastCons`/`osa_PhyloP` 对同一区间按 `(chr,pos)` 增加 `PhyloP`、`PhastCons` 字段；如需浏览器轨道再转 bigWig（先按染色体拆分，避免逐碱基大文件全量加载）。
+3. **蛋白结构域/功能位点**：用本地水稻蛋白 FASTA + InterProScan/Pfam/CD-Search 或 UniProt 特征表，为候选基因/全基因组生成结构域和功能位点注释，映射到 `OsIRGSP1058` 后在蛋白视图/详情表中展示；NLS 可用 cNLS Mapper/NLStradamus 预测并在文档中标注为预测。
+4. **PlantTFDB/PlantCADB**：PlantTFDB 用于水稻 TF 分类和启动子 motif 扫描；PlantCADB 当前数据仅用于拟南芥调控分析或作为轨道格式模板，水稻调控轨道需另找水稻 ATAC/footprint 数据。
+5. **规范与命名**：界面使用 `AF`、`Allele frequency class`、`Impact`、`PhyloP`、`PhastCons` 等中性术语，不使用临床致病性标签；所有外部数据路径、坐标系（0/1-based）和映射关系在文档中记录，避免误用。
