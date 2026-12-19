@@ -875,3 +875,5 @@ lab65 资源：128 CPU（Xeon Platinum 8352Y）、503GB 内存；当前 PATH 中
   - `http://localhost:3456/?genome=hg38&gene=sORF_chr1_89800_90049`：显示 `Protein length` 刻度、82 aa 蛋白序列及终止密码子；
   - `http://localhost:3456/?genome=hg38&block=1&position=chr1:84000-92000`：启用轨道后显示 sORF Genes（含 `sORF_chr1_89800_90049` 绿色基因模型）与 AMP Candidates；`chr1:8893000-8894500` 显示 Pfam Domains 命中；`chr1:850000-858000` 显示 sORF Regions/TM Domain/AMP Candidates；`chr1:19074000-19076000` 显示 Signal Peptide；
   - 本地服务重启后验证通过（当前本地部署 `hg38.base.js` 已重新编译）。
+- **网站部署更新**：使用 Node 20 兼容依赖的部署包重建并更新 `https://37qcb7zs5hi9n5tm2wg.traesite.cn/`（Site ID `37qcb7zs5hi9n5tm2wg`，部署 ID `dep_6b261be1b9da593acbd25734`，状态成功，仅自己可见）；站点包含 hg38 sORF/uORF 与功能注释轨道、RiceVarMap VEP/蛋白结构域数据；本地已先用 Node 20 完成构建与 sORF/水稻页面验证后再上传。
+- **配置一致性**：同步 `server/genome/OsIRGSP1058.js` 与 `dataset/OsIRGSP1058.js`（含 `proteindomain` 配置）。
