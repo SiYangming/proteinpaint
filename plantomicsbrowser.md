@@ -850,3 +850,28 @@ lab65 资源：128 CPU（Xeon Platinum 8352Y）、503GB 内存；当前 PATH 中
   - `/genelookup`（SPL）返回 `coding`、`cdslen:1620`、`codingstart:35742`、`codingstop:41007`、`utr5`、`utr3`；
   - 浏览器页面刻度变为 `Protein length`；SPL 蛋白轨道出现结构域色块（88-502、167-444），RPS5 出现 13-200/40-200 结构域色块；legend 正常；蛋白变化（如 SPL `p.Leu145=`、`p.Lys148Asn`、`p.Ala180Thr`，RPS5 `p.Ile124=`、`p.Arg160=`）按蛋白坐标定位；SPL 仅 favicon 404，RPS5 无 console 错误。
   - 结构域数据库仍只覆盖 RiceVarMap 变异所在 chr1/chr2 近端 49 个基因，后续可按相同流程扩展至全基因组。
+
+---
+
+## 17. 人类 hg38 sORF/uORF 与功能注释轨道接入（2026-12-19）
+
+- **数据核对**：`rna_www/RawData/sorfvar_jbrowse` 与 `tp/anno` 中的 sORF/uORF 数据经检查均为人类 GRCh38（hg38）数据（染色体 chr1–chr22/X/Y，uORF 为 ENST/GSM 命名），不是水稻 OsIRGSP1058；经用户确认接入 **hg38 基因组页面**，不接入 disease_snv/disease_indel VCF 变异数据。
+- **hg38 基因组配置**：
+  - 在 `server/genome/hg38.base.ts`（并同步 `dataset/hg38.js` 本地部署副本）的 `tracks` 中新增：
+    - `sORF Genes`：`__isgene: true`、`translatecoding: true`、`anno/sorf_genes.bed.gz`、`#32CD32`
+    - `uORF Genes`：`translatecoding: true`、`anno/uorf_human.bed.gz`、`#FFD700`
+    - `sORF Regions`（`anno/sorf_regions.bed.gz`、`#00CED1`）
+    - `AMP Candidates`（`anno/amp_candidates.bed.gz`、`#FF6347`）
+    - `Pfam Domains`（`anno/pfam_domains.bed.gz`、`#9370DB`）
+    - `Signal Peptide`（`anno/signal_peptide.bed.gz`、`#3CB371`）
+    - `TM Domain`（`anno/tm_domain.bed.gz`、`#FFA500`）
+    - `MHC Strong Binders`（`anno/mhc_strong_binders.bed.gz`、`#DC143C`）
+  - 这些轨道可在 hg38 基因组浏览器 `Tracks` 菜单中按需启用；不覆盖/修改水稻 RiceVarMap 页面。
+- **sORF 基因模型与搜索**：
+  - `tp/anno/genes.hg38.db` 已包含 30,214 条 sORF 条目（`genes`、`gene2coord`、`codingGenes` 表）；`/genelookup` 可检索 `sORF_chr...` 名称。
+  - 修复 sORF 单外显子负链转录本在蛋白视图首碱基缺失导致的假提前终止：将 `genes.hg38.db` 中 30,214 条 sORF 的 genemodel 根 `stop` 统一 +1（与客户端 `step2_getseq` 的 `start+1..stop` 取序列约定对齐）；修复后 `sORF_chr1_89800_90049` 蛋白视图正常显示 82 aa + 终止密码子，不再出现 `Translating ... ends at 39 AA` 警告。
+- **本地验证**：
+  - `GET /genomes` 的 hg38 tracks 已包含上述 8 个新轨道；
+  - `http://localhost:3456/?genome=hg38&gene=sORF_chr1_89800_90049`：显示 `Protein length` 刻度、82 aa 蛋白序列及终止密码子；
+  - `http://localhost:3456/?genome=hg38&block=1&position=chr1:84000-92000`：启用轨道后显示 sORF Genes（含 `sORF_chr1_89800_90049` 绿色基因模型）与 AMP Candidates；`chr1:8893000-8894500` 显示 Pfam Domains 命中；`chr1:850000-858000` 显示 sORF Regions/TM Domain/AMP Candidates；`chr1:19074000-19076000` 显示 Signal Peptide；
+  - 本地服务重启后验证通过（当前本地部署 `hg38.base.js` 已重新编译）。
