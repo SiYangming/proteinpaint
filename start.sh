@@ -26,10 +26,17 @@ if [ -n "${NODE_BIN:-}" ] && try_node "$NODE_BIN"; then
 	:
 elif try_node "$ROOT/.runtime/bin/node"; then
 	:
+elif try_node /opt/homebrew/opt/node/bin/node; then
+	:
+elif try_node /usr/local/opt/node/bin/node; then
+	:
 elif try_node node; then
 	:
 else
-	printf '%s\n' "ERROR: Node.js >= 24 is required (checked NODE_BIN, .runtime/bin/node, and node)." >&2
+	printf '%s\n' "ERROR: Node.js >= 24 is required (checked NODE_BIN, .runtime/bin/node, Homebrew node, and node)." >&2
+	if command -v node >/dev/null 2>&1; then
+		printf '%s\n' "Current node is $(node -v) at $(command -v node)." >&2
+	fi
 	exit 1
 fi
 NODE_BIN="$NODE_BIN_SELECTED"

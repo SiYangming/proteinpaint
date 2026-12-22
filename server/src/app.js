@@ -11911,7 +11911,7 @@ function getDescrStats(values2, showOutlierRange = false) {
   if (values2.some((v) => !Number.isFinite(v))) throw new Error("non-numeric values found");
   const sorted_arr = values2.sort((a, b) => a - b);
   const n = sorted_arr.length;
-  const median4 = computePercentile(sorted_arr, 50, true);
+  const median5 = computePercentile(sorted_arr, 50, true);
   const mean3 = getMean(sorted_arr);
   const variance = getVariance(sorted_arr);
   const stdDev = Math.sqrt(variance);
@@ -11926,7 +11926,7 @@ function getDescrStats(values2, showOutlierRange = false) {
     total: { key: "total", label: "Total", value: n },
     min: { key: "min", label: "Minimum", value: min },
     p25: { key: "p25", label: "1st quartile", value: p25 },
-    median: { key: "median", label: "Median", value: median4 },
+    median: { key: "median", label: "Median", value: median5 },
     p75: { key: "p75", label: "3rd quartile", value: p75 },
     max: { key: "max", label: "Maximum", value: max },
     mean: { key: "mean", label: "Mean", value: mean3 },
@@ -16822,8 +16822,8 @@ function ranks(v) {
 function missingAsMedian(v) {
   const present = v.filter((x) => x !== null).sort((a, b) => a - b);
   const mid = present.length >> 1;
-  const median4 = present.length % 2 ? present[mid] : (present[mid - 1] + present[mid]) / 2;
-  return v.map((x) => x ?? median4);
+  const median5 = present.length % 2 ? present[mid] : (present[mid - 1] + present[mid]) / 2;
+  return v.map((x) => x ?? median5);
 }
 function orthonormal(columns) {
   const basis = [];
@@ -19229,12 +19229,12 @@ function unitKey(sample, group) {
   return sample + "	" + group;
 }
 function getMedianLabels(name2coords) {
-  const median4 = (values2) => {
+  const median5 = (values2) => {
     const v = Float64Array.from(values2).sort();
     const mid = v.length >> 1;
     return v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2;
   };
-  return [...name2coords].map(([text, c]) => ({ text, x: median4(c.xs), y: median4(c.ys) }));
+  return [...name2coords].map(([text, c]) => ({ text, x: median5(c.xs), y: median5(c.ys) }));
 }
 function addLRPathwayColumns(ds) {
   const LR = ds.queries.singleCell.LR;
@@ -29195,6 +29195,10 @@ async function make(q, req, res, ds, genome) {
         geneExpression: o.geneExpression !== false && !!ds.queries?.geneExpression?.file
       }
     };
+  }
+  if (tdb.sampleView?.dictionary) {
+    if (!c.sampleView) c.sampleView = {};
+    c.sampleView.dictionary = tdb.sampleView.dictionary;
   }
   if (tdb.uiLabels) c.uiLabels = tdb.uiLabels;
   if (tdb.termCollections) c.termCollections = tdb.termCollections;
@@ -45909,7 +45913,7 @@ function init72({ genomes: genomes6 }) {
         throw `isoforms[] has ${isoforms.length} isoforms, it must have ${maxIsoforms2} or fewer`;
       const lst = [];
       for (const isoform of isoforms) {
-        if (g.genomicNameRegexp.test(isoform)) continue;
+        if (g.genomicNameRegexp.test(isoform) && g.genomicNameRegexp.test(isoform.replace(/\+/g, ""))) continue;
         const tmp = g.proteindomain.getbyisoform.all(isoform);
         lst.push({
           name: isoform,
@@ -46090,8 +46094,8 @@ function computeMedianPercentage(d, samples) {
   if (percentages.length === 0) return null;
   percentages.sort((a, b) => a - b);
   const mid = Math.floor(percentages.length / 2);
-  const median4 = percentages.length % 2 !== 0 ? percentages[mid] : (percentages[mid - 1] + percentages[mid]) / 2;
-  return Math.round(median4);
+  const median5 = percentages.length % 2 !== 0 ? percentages[mid] : (percentages[mid - 1] + percentages[mid]) / 2;
+  return Math.round(median5);
 }
 var payload67, api71;
 var init_profile_radarFacility2 = __esm({
@@ -46220,8 +46224,8 @@ function computeMedianPercentage2(d, samples) {
   if (percentages.length === 0) return null;
   percentages.sort((a, b) => a - b);
   const mid = Math.floor(percentages.length / 2);
-  const median4 = percentages.length % 2 !== 0 ? percentages[mid] : (percentages[mid - 1] + percentages[mid]) / 2;
-  return Math.round(median4);
+  const median5 = percentages.length % 2 !== 0 ? percentages[mid] : (percentages[mid - 1] + percentages[mid]) / 2;
+  return Math.round(median5);
 }
 var payload68, api72;
 var init_profile_barchart2 = __esm({
@@ -46519,8 +46523,8 @@ function computeMedianPercentage3(d, samples) {
   if (percentages.length === 0) return null;
   percentages.sort((a, b) => a - b);
   const mid = Math.floor(percentages.length / 2);
-  const median4 = percentages.length % 2 !== 0 ? percentages[mid] : (percentages[mid - 1] + percentages[mid]) / 2;
-  return Math.round(median4);
+  const median5 = percentages.length % 2 !== 0 ? percentages[mid] : (percentages[mid - 1] + percentages[mid]) / 2;
+  return Math.round(median5);
 }
 var payload70, api74;
 var init_profile_polar2 = __esm({
@@ -46642,8 +46646,8 @@ function computeMedianPercentage4(d, samples) {
   if (percentages.length === 0) return null;
   percentages.sort((a, b) => a - b);
   const mid = Math.floor(percentages.length / 2);
-  const median4 = percentages.length % 2 !== 0 ? percentages[mid] : (percentages[mid - 1] + percentages[mid]) / 2;
-  return Math.round(median4);
+  const median5 = percentages.length % 2 !== 0 ? percentages[mid] : (percentages[mid - 1] + percentages[mid]) / 2;
+  return Math.round(median5);
 }
 var payload71, api75;
 var init_profile_radar2 = __esm({
@@ -53456,12 +53460,12 @@ function buildOneSeriesFrequency(xTermId, data, showCumulativeFrequency = false)
     });
   }
   const yValues = points.map((p) => p.y).filter((v) => typeof v === "number" && !Number.isNaN(v));
-  const median4 = yValues.length > 0 ? (() => {
+  const median5 = yValues.length > 0 ? (() => {
     const sorted = [...yValues].sort((a, b) => a - b);
     const mid = Math.floor(sorted.length / 2);
     return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
   })() : 0;
-  return { median: median4, points };
+  return { median: median5, points };
 }
 function buildOneSeries(aggregation, xTermId, yTermId, data) {
   const supportedAggregations = ["proportion", "count", "median"];
@@ -53590,12 +53594,12 @@ function buildOneSeries(aggregation, xTermId, yTermId, data) {
     }
   });
   const yValues = points.map((p) => p.y).filter((v) => typeof v === "number" && !Number.isNaN(v));
-  const median4 = yValues.length > 0 ? (() => {
+  const median5 = yValues.length > 0 ? (() => {
     const sorted = [...yValues].sort((a, b) => a - b);
     const mid = Math.floor(sorted.length / 2);
     return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
   })() : 0;
-  return { median: median4, points };
+  return { median: median5, points };
 }
 var init_runChartData = __esm({
   "src/runChart/runChartData.ts"() {
@@ -54168,12 +54172,109 @@ var init_termdb_survival = __esm({
   }
 });
 
+// src/utils/sampleGroupFit.ts
+function getComparableRows(groups, keep = () => true) {
+  const rows = [];
+  const nrows = groups[0]?.n.length || 0;
+  for (let i2 = 0; i2 < nrows; i2++)
+    if (keep(i2) && groups.every((g) => g.mean[i2] != null && g.sd[i2] != null && g.n[i2] >= 2)) rows.push(i2);
+  return rows;
+}
+function getMarkersPerGroup(groups, rows, perGroup, max) {
+  const G = groups.length;
+  const N = rows.map((i2) => groups.reduce((t, g) => t + g.n[i2], 0));
+  const M = rows.map((i2, r) => groups.reduce((t, g) => t + g.n[i2] * g.mean[i2], 0) / N[r]);
+  const s = rows.map(
+    (i2, r) => Math.sqrt(groups.reduce((t, g) => t + g.n[i2] * g.sd[i2] ** 2, 0) / Math.max(1, N[r] - G))
+  );
+  const s0 = median4(s);
+  const ranked = groups.map(
+    (g) => rows.map((i2, r) => {
+      const m = Math.sqrt(Math.max(1 / g.n[i2] - 1 / N[r], 1e-12));
+      return { i: i2, d: Math.abs((g.mean[i2] - M[r]) / (m * Math.max(s[r] + s0, 1e-12))) };
+    }).filter((x) => Number.isFinite(x.d)).sort((a, b) => b.d - a.d)
+  );
+  const markers = [];
+  const taken = /* @__PURE__ */ new Set();
+  for (let rank = 0; rank < perGroup; rank++)
+    for (const list of ranked) {
+      if (markers.length >= max) return markers;
+      const next = list.find((x) => !taken.has(x.i));
+      if (!next) continue;
+      taken.add(next.i);
+      markers.push(next.i);
+      list.splice(list.indexOf(next), 1);
+    }
+  return markers;
+}
+function median4(values2) {
+  const v = values2.filter(Number.isFinite).sort((a, b) => a - b);
+  if (!v.length) return 0;
+  const h = Math.floor(v.length / 2);
+  return v.length % 2 ? v[h] : (v[h - 1] + v[h]) / 2;
+}
+function getCenter(groups, markers) {
+  const mean3 = [], sd2 = [];
+  for (const i2 of markers) {
+    let N = 0, sum = 0, ssw = 0;
+    for (const g of groups) {
+      N += g.n[i2];
+      sum += g.mean[i2];
+      ssw += g.n[i2] * g.sd[i2] ** 2;
+    }
+    mean3.push(sum / groups.length);
+    sd2.push(Math.sqrt(ssw / N));
+  }
+  const s0 = median4(sd2);
+  return { mean: mean3, scale: sd2.map((s) => s + s0 || 1) };
+}
+function getRanks(values2) {
+  const idx = Array.from(values2, (_, i2) => i2).sort((a, b) => values2[a] - values2[b]);
+  const r = new Float64Array(values2.length);
+  for (let i2 = 0; i2 < idx.length; ) {
+    let j = i2;
+    while (j + 1 < idx.length && values2[idx[j + 1]] == values2[idx[i2]]) j++;
+    for (let k = i2; k <= j; k++) r[idx[k]] = (i2 + j) / 2 + 1;
+    i2 = j + 1;
+  }
+  return r;
+}
+function pearson(a, b) {
+  const n = a.length;
+  let ma = 0, mb = 0;
+  for (let i2 = 0; i2 < n; i2++) {
+    ma += a[i2];
+    mb += b[i2];
+  }
+  ma /= n;
+  mb /= n;
+  let sab = 0, saa = 0, sbb = 0;
+  for (let i2 = 0; i2 < n; i2++) {
+    const da = a[i2] - ma, db = b[i2] - mb;
+    sab += da * db;
+    saa += da * da;
+    sbb += db * db;
+  }
+  return sab / Math.sqrt(saa * sbb);
+}
+function getNeighborCounts(sampleRanks, others, k) {
+  const nearest = others.map((o) => ({ value: o.value, rho: pearson(sampleRanks, o.ranks) })).filter((o) => Number.isFinite(o.rho)).sort((a, b) => b.rho - a.rho).slice(0, k);
+  const counts = /* @__PURE__ */ new Map();
+  for (const o of nearest) counts.set(o.value, (counts.get(o.value) || 0) + 1);
+  return [...counts].map(([value, n]) => ({ value, n })).sort((a, b) => b.n - a.n);
+}
+var init_sampleGroupFit = __esm({
+  "src/utils/sampleGroupFit.ts"() {
+    "use strict";
+  }
+});
+
 // src/routes/termdb.sampleOutliers.ts
 var termdb_sampleOutliers_exports = {};
 __export(termdb_sampleOutliers_exports, {
   api: () => api117,
-  getQueriedRows: () => getQueriedRows,
   getRows: () => getRows2,
+  getSelectedRows: () => getSelectedRows,
   getValue: () => getValue2,
   hasSampleOutliersDs: () => hasSampleOutliersDs,
   payload: () => payload111,
@@ -54208,6 +54309,21 @@ function validRequest5(input) {
     limit = Number(input.limit);
     if (!Number.isInteger(limit) || limit < 1) throw "limit must be a positive integer";
   }
+  let selectedItems = input.selectedItems;
+  if (typeof selectedItems == "string") {
+    try {
+      selectedItems = JSON.parse(selectedItems);
+    } catch {
+      throw "selectedItems is not valid JSON";
+    }
+  }
+  if (selectedItems != null) {
+    if (!Array.isArray(selectedItems) || selectedItems.some((i2) => typeof i2 != "string" || !i2))
+      throw "selectedItems must be an array of names";
+    selectedItems = [...new Set(selectedItems)];
+    if (!selectedItems.length || selectedItems.length > FIT_MAX_ITEMS)
+      throw `selectedItems must have 1 to ${FIT_MAX_ITEMS} names`;
+  }
   return {
     ...validGenomeDs(input),
     sample,
@@ -54215,25 +54331,10 @@ function validRequest5(input) {
     reference: input.reference,
     referenceFilter: input.reference == "custom" ? f : void 0,
     limit,
-    genes: validGenes(input)
+    // a GET request carries it as a string
+    groupFit: input.groupFit === true || input.groupFit === "true" || void 0,
+    selectedItems: selectedItems ?? void 0
   };
-}
-function validGenes(input) {
-  if (input.genes == null) return;
-  if (input.kind != "geneExpression") throw "genes requires kind=geneExpression";
-  let genes = input.genes;
-  if (typeof genes == "string") {
-    try {
-      genes = JSON.parse(genes);
-    } catch {
-      throw "genes is not valid JSON";
-    }
-  }
-  if (!Array.isArray(genes) || !genes.length || genes.some((g) => typeof g != "string" || !g.trim()))
-    throw "genes must be an array of gene names";
-  const names = [...new Set(genes.map((g) => g.trim()))];
-  if (names.length > MAX_QUERIED_GENES) throw `genes must have at most ${MAX_QUERIED_GENES} names`;
-  return names;
 }
 function init115({ genomes: genomes6 }) {
   return async (req, res) => {
@@ -54295,7 +54396,12 @@ async function getSampleOutliers(q, ds, genome) {
   }
   if (reference.unavailable) throw `reference group unavailable: ${reference.unavailable}`;
   const isMember = members.includes(sampleId2);
-  const items = q.kind == "ssGSEA" ? getGeneSets(so.ssGSEA?.geneSetCollection || GENE_SET_COLLECTION, genome, q) : void 0;
+  const collection = q.kind == "ssGSEA" ? so.ssGSEA?.geneSetCollection || GENE_SET_COLLECTION : void 0;
+  const items = collection ? getGeneSets(collection, genome, q) : void 0;
+  const groupFit = q.groupFit && reference.values && so.groupFit !== false ? getGroupFit(q, ds, so, dq, reference, samples, sampleId2, items, !allowed).catch((e) => {
+    if (e.stack) console.log(e.stack);
+    return { unavailable: String(e.message || e) };
+  }) : void 0;
   const cacheKey = q.kind + (q.reference == "custom" ? "	custom" : "");
   let cache2;
   if (!allowed) {
@@ -54332,9 +54438,27 @@ async function getSampleOutliers(q, ds, genome) {
       throw e;
     });
   }
-  const [data, s] = await Promise.all([file, stats]);
+  const selectedFile = q.kind == "ssGSEA" && q.selectedItems ? run_python13(
+    "sampleOutliers.py",
+    JSON.stringify({ ...input, items: q.selectedItems, group: members.map((id) => tdbq.id2sampleName(id)) })
+  ).then((out) => {
+    const data2 = JSON.parse(out);
+    if (data2.status == "error") throw data2.message;
+    return data2;
+  }) : void 0;
+  const [data, s, selectedData] = await Promise.all([file, stats, selectedFile]);
   const rows = getRows2(data, s, q.kind, so, isMember);
   rows.sort((a, b) => b.z - a.z);
+  const selected = q.selectedItems && getSelectedRows(
+    q.selectedItems,
+    selectedData || data,
+    selectedData ? selectedData.group : s,
+    q.kind,
+    so,
+    isMember,
+    rows,
+    dq.unit
+  );
   const limit = q.limit || rows.length;
   return {
     reference: publicReference(reference),
@@ -54343,7 +54467,9 @@ async function getSampleOutliers(q, ds, genome) {
     low: rows.filter((r) => r.z < 0).reverse().slice(0, limit),
     total: rows.length,
     unit: q.kind == "geneExpression" ? dq.unit : void 0,
-    queried: q.genes ? getQueriedRows(q.genes, data, s, q.kind, so, isMember, rows, dq.unit) : void 0
+    collection: collection && getCollectionName(collection, genome),
+    selected,
+    groupFit: await groupFit
   };
 }
 function getReferences(so, samples, sampleId2, tdbq) {
@@ -54390,6 +54516,13 @@ function getGeneSets(collection, genome, req) {
   }
   throw `gene set collection not found: ${collection}`;
 }
+function getCollectionName(collection, genome) {
+  for (const tdb of Object.values(genome.termdbs || {})) {
+    const name = tdb.cohort?.termdb?.q?.termjsonByOneid?.(collection)?.name;
+    if (name) return name;
+  }
+  return collection;
+}
 function getRows2(data, s, kind, so, isMember) {
   const rows = [];
   for (const i2 of data.items.keys()) {
@@ -54426,7 +54559,7 @@ function getRow(i2, data, s, kind, so, isMember, unit2) {
   if (box) row.box = box;
   return { row, unranked };
 }
-function getQueriedRows(genes, data, s, kind, so, isMember, ranked, unit2) {
+function getSelectedRows(names, data, s, kind, so, isMember, ranked, unit2) {
   const byName = /* @__PURE__ */ new Map();
   const byLowerName = /* @__PURE__ */ new Map();
   for (const [i2, name] of data.items.entries()) {
@@ -54434,11 +54567,13 @@ function getQueriedRows(genes, data, s, kind, so, isMember, ranked, unit2) {
     const lower = name.toLowerCase();
     if (!byLowerName.has(lower)) byLowerName.set(lower, i2);
   }
-  return genes.map((query) => {
+  const rankedNames = new Set(ranked.map((r) => r.name));
+  return names.map((query) => {
     const i2 = byName.get(query) ?? byLowerName.get(query.toLowerCase());
     if (i2 == void 0) return { query, unranked: "not in the data" };
     const { row, unranked } = getRow(i2, data, s, kind, so, isMember, unit2);
     if (!row || unranked) return { query, row, unranked };
+    if (!rankedNames.has(row.name)) return { query, row };
     return { query, row, rank: 1 + ranked.filter((r) => r.z > row.z).length };
   });
 }
@@ -54457,7 +54592,145 @@ function compactBox(s) {
   for (const [k, values2] of Object.entries(s.box)) box[k] = Float32Array.from(values2, (v) => v ?? NaN);
   return { ...s, box };
 }
-var payload111, api117, kinds, MIN_GROUP_SIZE, MIN_EXPRESSION, GENE_SET_COLLECTION, MIN_SD, MIN_EXPRESSION_SD, MAX_CUSTOM_GROUPS, MAX_QUERIED_GENES, caches;
+async function getGroupFit(q, ds, so, dq, reference, samples, sampleId2, items, canCache) {
+  const selected = q.selectedItems;
+  if (selected) canCache = false;
+  const key = q.kind + "	" + reference.id;
+  let cohort = canCache ? cohortCaches.get(ds)?.get(key) : void 0;
+  if (!cohort) {
+    cohort = getCohort(q, ds, so, dq, reference, samples, selected || items, !!selected);
+    if (canCache) {
+      if (!cohortCaches.has(ds)) cohortCaches.set(ds, /* @__PURE__ */ new Map());
+      const cache2 = cohortCaches.get(ds);
+      cache2.set(key, cohort);
+      cohort.catch(() => {
+        if (cache2.get(key) === cohort) cache2.delete(key);
+      });
+    }
+  }
+  const c = await cohort;
+  if (typeof c == "string") return { unavailable: c };
+  const profile = c.profiles.get(sampleId2);
+  if (!profile) return { unavailable: "the sample has no value of the marker genes" };
+  if (profile.ranks.every((r) => r == profile.ranks[0]))
+    return { unavailable: `the sample has the same value of every ${q.kind == "ssGSEA" ? "gene set" : "gene"}` };
+  const used = new Set(c.markers);
+  const assigned = reference.rawValue;
+  const termjson = ds.cohort.termdb.q.termjsonByOneid(reference.id);
+  const label = (v) => termjson?.values?.[v]?.label || v;
+  const groups = [];
+  const unavailable2 = [];
+  const what = q.kind == "ssGSEA" ? "gene set" : "gene";
+  for (const g of c.groups) {
+    const own = g.members.has(sampleId2);
+    const centroid = g.markerRows.map((i2, j) => {
+      const N = g.stats.n[i2], m = g.stats.mean[i2];
+      const x = profile.centered[j] * c.center.scale[j] + c.center.mean[j];
+      const leftOut = own && N > 1 && !profile.missing?.has(j);
+      return ((leftOut ? (N * m - x) / (N - 1) : m) - c.center.mean[j]) / c.center.scale[j];
+    });
+    const rho = pearson(profile.ranks, getRanks(centroid));
+    const group = { value: g.value, label: label(g.value), n: g.members.size - (own ? 1 : 0) };
+    if (termjson?.values?.[g.value]?.color) group.color = termjson.values[g.value].color;
+    if (Number.isFinite(rho)) {
+      group.rho = Math.round(rho * 1e3) / 1e3;
+      groups.push(group);
+    } else {
+      group.unavailable = `its average is the same for every ${what}`;
+      unavailable2.push(group);
+    }
+  }
+  groups.sort((a, b) => b.rho - a.rho);
+  groups.push(...unavailable2);
+  for (const s of c.small)
+    groups.push({ value: s.value, label: label(s.value), n: s.n, unavailable: `only ${s.n} samples` });
+  const others = [];
+  for (const g of c.groups)
+    for (const id of g.members) if (id != sampleId2) others.push({ value: g.value, ranks: c.profiles.get(id).ranks });
+  const k = so.groupFit?.neighbors ?? FIT_NEIGHBORS;
+  return {
+    termId: reference.id,
+    termName: termjson?.name || reference.id,
+    groups,
+    assigned,
+    neighbors: { k, counts: getNeighborCounts(profile.ranks, others, k) },
+    markersPerGroup: c.markersPerGroup,
+    notUsed: q.selectedItems?.filter((i2) => !used.has(i2)),
+    markers: c.markers.length
+  };
+}
+async function getCohort(q, ds, so, dq, reference, samples, items, selected = false) {
+  const tdbq = ds.cohort.termdb.q;
+  const minSize = so.minGroupSize ?? MIN_GROUP_SIZE;
+  const byValue = /* @__PURE__ */ new Map();
+  for (const id of samples) {
+    const v = getValue2(reference.values, id, tdbq);
+    if (v == null) continue;
+    if (!byValue.has(v)) byValue.set(v, []);
+    byValue.get(v).push(id);
+  }
+  const enough = [...byValue].filter(([, ids]) => ids.length > minSize);
+  const small = [...byValue].filter(([, ids]) => ids.length <= minSize).map(([value, ids]) => ({ value, n: ids.length }));
+  if (enough.length < 2) return "fewer than 2 groups of the term have enough samples";
+  const log2 = q.kind == "geneExpression";
+  const out = JSON.parse(
+    await run_python13(
+      "sampleOutliers.py",
+      JSON.stringify({
+        hdf5_file: dq.file,
+        items,
+        log2,
+        groups: Object.fromEntries(enough.map(([value, ids]) => [value, ids.map((id) => tdbq.id2sampleName(id))]))
+      })
+    )
+  );
+  if (out.status == "error") throw out.message;
+  const stats = enough.map(([value]) => out.groups[value]);
+  const minLog = Math.log2((so.geneExpression?.minValue ?? MIN_EXPRESSION) + 1);
+  const perGroup = so.groupFit?.markersPerGroup ?? FIT_MARKERS_PER_GROUP;
+  const markerRows = log2 && !selected ? getMarkersPerGroup(
+    stats,
+    getComparableRows(stats, (i2) => stats.some((s) => (s.mean[i2] ?? -Infinity) >= minLog)),
+    perGroup,
+    so.groupFit?.maxMarkers ?? FIT_MAX_MARKERS
+  ) : getComparableRows(stats);
+  if (markerRows.length < FIT_MIN_ITEMS)
+    return selected ? `fewer than ${FIT_MIN_ITEMS} of the selected ${log2 ? "genes" : "gene sets"} have values in every group` : "too few genes differ between the groups";
+  const markers = markerRows.map((i2) => out.items[i2]);
+  const center = getCenter(stats, markerRows);
+  const h = { query_output: {} };
+  for (let start = 0; start < markers.length; start += 1e3) {
+    const part = JSON.parse(
+      await run_python13(
+        "readHDF5.py",
+        JSON.stringify({ hdf5_file: dq.file, query: markers.slice(start, start + 1e3) })
+      )
+    );
+    if (part.status == "error") throw part.message;
+    Object.assign(h.query_output, part.query_output);
+  }
+  const profiles = /* @__PURE__ */ new Map();
+  for (const id of samples) {
+    const name = tdbq.id2sampleName(id);
+    const centered = new Float64Array(markers.length);
+    let missing;
+    markers.forEach((m, j) => {
+      const v = h.query_output?.[m]?.samples?.[name];
+      if (v == null) (missing ??= /* @__PURE__ */ new Set()).add(j);
+      else centered[j] = ((log2 ? Math.log2(v + 1) : v) - center.mean[j]) / center.scale[j];
+    });
+    profiles.set(id, { centered, ranks: getRanks(centered), missing });
+  }
+  return {
+    markers,
+    markersPerGroup: log2 && !selected ? perGroup : void 0,
+    center,
+    groups: enough.map(([value, ids], g) => ({ value, stats: stats[g], markerRows, members: new Set(ids) })),
+    small,
+    profiles
+  };
+}
+var payload111, api117, kinds, MIN_GROUP_SIZE, MIN_EXPRESSION, GENE_SET_COLLECTION, MIN_SD, MIN_EXPRESSION_SD, MAX_CUSTOM_GROUPS, FIT_MARKERS_PER_GROUP, FIT_MAX_MARKERS, FIT_NEIGHBORS, FIT_MIN_ITEMS, FIT_MAX_ITEMS, caches, cohortCaches;
 var init_termdb_sampleOutliers = __esm({
   "src/routes/termdb.sampleOutliers.ts"() {
     "use strict";
@@ -54468,6 +54741,7 @@ var init_termdb_sampleOutliers = __esm({
     init_sampleGroups();
     init_initGenomesDs();
     init_common();
+    init_sampleGroupFit();
     payload111 = {
       // a getter so that the loaded genomes are checked when augen sets up the route, not when this module is
       // evaluated; the route is only set up when at least one ds has ds.cohort.termdb.sampleView.outliers
@@ -54489,8 +54763,13 @@ var init_termdb_sampleOutliers = __esm({
     MIN_SD = 1e-6;
     MIN_EXPRESSION_SD = 0.25;
     MAX_CUSTOM_GROUPS = 20;
-    MAX_QUERIED_GENES = 50;
+    FIT_MARKERS_PER_GROUP = 50;
+    FIT_MAX_MARKERS = 300;
+    FIT_NEIGHBORS = 10;
+    FIT_MIN_ITEMS = 5;
+    FIT_MAX_ITEMS = 500;
     caches = /* @__PURE__ */ new WeakMap();
+    cohortCaches = /* @__PURE__ */ new WeakMap();
   }
 });
 

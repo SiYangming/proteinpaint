@@ -91,6 +91,81 @@ function getHg38() {
         }
       },
       {
+        __isgene: true,
+        translatecoding: true,
+        file: "anno/sorf_genes.bed.gz",
+        type: "bedj",
+        name: "sORF Genes",
+        stackheight: 16,
+        stackspace: 1,
+        vpad: 4,
+        color: "#32CD32"
+      },
+      {
+        translatecoding: true,
+        file: "anno/uorf_human.bed.gz",
+        type: "bedj",
+        name: "uORF Genes",
+        stackheight: 16,
+        stackspace: 1,
+        vpad: 4,
+        color: "#FFD700"
+      },
+      {
+        type: "bedj",
+        name: "sORF Regions",
+        file: "anno/sorf_regions.bed.gz",
+        stackheight: 15,
+        stackspace: 1,
+        vpad: 4,
+        color: "#00CED1"
+      },
+      {
+        type: "bedj",
+        name: "AMP Candidates",
+        file: "anno/amp_candidates.bed.gz",
+        stackheight: 15,
+        stackspace: 1,
+        vpad: 4,
+        color: "#FF6347"
+      },
+      {
+        type: "bedj",
+        name: "Pfam Domains",
+        file: "anno/pfam_domains.bed.gz",
+        stackheight: 15,
+        stackspace: 1,
+        vpad: 4,
+        color: "#9370DB"
+      },
+      {
+        type: "bedj",
+        name: "Signal Peptide",
+        file: "anno/signal_peptide.bed.gz",
+        stackheight: 15,
+        stackspace: 1,
+        vpad: 4,
+        color: "#3CB371"
+      },
+      {
+        type: "bedj",
+        name: "TM Domain",
+        file: "anno/tm_domain.bed.gz",
+        stackheight: 15,
+        stackspace: 1,
+        vpad: 4,
+        color: "#FFA500"
+      },
+      {
+        type: "bedj",
+        name: "MHC Strong Binders",
+        file: "anno/mhc_strong_binders.bed.gz",
+        stackheight: 15,
+        stackspace: 1,
+        vpad: 4,
+        color: "#DC143C"
+      },
+      {
         type: "bedj",
         name: "RepeatMasker",
         stackheight: 14,

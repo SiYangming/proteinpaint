@@ -1,2 +1,0 @@
-"use strict";(Array.isArray(self.ppJsonp)?self.ppJsonp:self.ppJsonp=[]).push([[6533],{6533(r,a,v){v.r(a),v.d(a,{handler:()=>p});var s=v(1658);v(158),v(9048),v(7250),v(1549),v(3671),v(2120),v(1019),v(7973),v(9163),v(5046),v(8087),v(2443),v(8385),v(4550),v(980);var p=Object.assign({},s.D6T,{type:"dtitd"})}}]);
-//# sourceMappingURL=6533.196d1c65.proteinpaint.js.map

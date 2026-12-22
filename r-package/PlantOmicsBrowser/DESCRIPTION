@@ -1,0 +1,20 @@
+Package: PlantOmicsBrowser
+Title: Gene-Level Mutation Visualization for PlantOmicsBrowser
+Version: 0.1.0
+Authors@R: person("斯阳明", role = c("aut", "cre"), email = "yangming-6863@qq.com")
+Description: Upload a single-gene mutation table or VCF to the native
+    PlantOmicsBrowser and return a RiceVarMap view link. Shiny embeds that
+    native protein view. Online mode accepts only a single-gene mutation table
+    or a VCF no larger than 5 MB and 5,000 records.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.1)
+Imports:
+    jsonlite,
+    RSQLite,
+    shiny
+Suggests:
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.2

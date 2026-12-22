@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(self.ppJsonp)?self.ppJsonp:self.ppJsonp=[]).push([[1480],{1480(p,s,r){r.r(s),r.d(s,{importPlot:()=>o.V});var o=r(6645);r(980)}}]);

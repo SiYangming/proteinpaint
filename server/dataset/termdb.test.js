@@ -76,7 +76,7 @@ function termdb_test_default() {
           // high or low in a sample, by z-score against all samples, the samples sharing a term value below, or a
           // custom group
           outliers: {
-            referenceGroups: [{ termId: "diaggrp", label: "Same diagnosis group" }],
+            referenceGroups: [{ termId: "diaggrp", label: "Diagnosis group" }],
             minGroupSize: 20,
             ssGSEA: { geneSetCollection: "H: hallmark gene sets" },
             // FPKM
