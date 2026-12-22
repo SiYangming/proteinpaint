@@ -1,6 +1,6 @@
 {
   "debugmode": false,
-  "defaultgenome": "hg38",
+  "defaultgenome": "OsIRGSP1058",
   "genomes": [
     {
       "name": "hg38",
@@ -13,7 +13,15 @@
         }
       ],
       "updateAttr": [
-        ["defaultcoord", {"chr": "chr17", "start": 7600000, "stop": 7750000, "gene": "TP53"}]
+        [
+          "defaultcoord",
+          {
+            "chr": "chr17",
+            "start": 7600000,
+            "stop": 7750000,
+            "gene": "TP53"
+          }
+        ]
       ]
     },
     {
@@ -27,7 +35,15 @@
         }
       ],
       "updateAttr": [
-        ["defaultcoord", {"chr": "chr17", "start": 7540000, "stop": 7690000, "gene": "TP53"}]
+        [
+          "defaultcoord",
+          {
+            "chr": "chr17",
+            "start": 7540000,
+            "stop": 7690000,
+            "gene": "TP53"
+          }
+        ]
       ]
     },
     {
@@ -41,18 +57,30 @@
         }
       ],
       "updateAttr": [
-        ["defaultcoord", {"chr": "chr1", "start": 1, "stop": 150000}]
+        [
+          "defaultcoord",
+          {
+            "chr": "chr1",
+            "start": 1,
+            "stop": 150000
+          }
+        ]
       ]
     }
   ],
   "tpmasterdir": "tp-local",
-  "whiteListPaths": ["proteinpaint_demo"],
+  "whiteListPaths": [
+    "proteinpaint_demo",
+    "pob-uploads"
+  ],
   "cachedir": "cache",
   "URL": "http://localhost:3456",
   "port": 3456,
   "backend_only": false,
   "allow_env_overrides": true,
-  "allowedEmbedders": ["*"],
+  "allowedEmbedders": [
+    "*"
+  ],
   "ssl": false,
   "features": {
     "disableFileCache": false

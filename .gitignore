@@ -109,6 +109,7 @@ pixman-*/*
 !/server/test/serverconfig.json
 !/container/ci/serverconfig.json
 !/container/dev/serverconfig.json
+!/deploy/serverconfig.json
 **/server.js*
 **/server.ts*
 !client/rx/server.js

@@ -905,3 +905,14 @@ lab65 资源：128 CPU（Xeon Platinum 8352Y）、503GB 内存；当前 PATH 中
 - 左上角品牌文字由 `ProteinPaint` 改为 `PlantOmicsBrowser`（`client/src/header/AppHeader.ts`），同时浏览器标题改为 `PlantOmicsBrowser`（`front/public/index.html` 与本地部署 `public/index.html`）。
 - 首页默认物种改为水稻：`serverconfig.json` 的 `defaultgenome` 从 `hg38` 改为 `OsIRGSP1058`；并在 `AppHeader.ts` 初始化基因组下拉框时按 `isdefault` 选中默认基因组，使首页下拉框默认显示 `rice OsIRGSP1058`、入口按钮显示 `OsIRGSP1058 genome browser`。
 - 两分法 LEGEND（`sORF FEATURES` / `PEPTIDE EVIDENCE`）与 genome browser 进入蛋白视图自动继承 `RiceVarMap` 的修复保持生效。
+
+---
+
+## 20. 部署模板回写仓库与部署回传约定（2026-12-22）
+
+- 已将 TraeSite 线上部署版配置/适配脚本模板补回仓库 `deploy/`：
+  - `deploy/serverconfig.json`：部署版配置（`defaultgenome: OsIRGSP1058`、端口 8000、hg38 9 条赛道、`proteindomain.sorf.hg38.db`、RiceVarMap 数据集等）
+  - `deploy/build.sh`：Node.js 20 FunctionWeb 构建脚本（官方 npm registry、better-sqlite3 兼容重建、构建与产物校验）
+  - `deploy/run.sh`：运行时脚本（将 `data/tp` 复制到 `${TMPDIR:-/tmp}`，解码 `.b64` 数据，通过 `PP_SERVERCONFIG_OVERRIDES` 注入临时 `tpmasterdir/cachedir/port`）
+- 同步修正仓库根 `serverconfig.json` 的 `defaultgenome` 为 `OsIRGSP1058`；同步本地运行/验证目录 `proteinpaintbrowser/serverconfig.json` 的 `whiteListPaths`，并将 `deploy/` 模板复制到 `proteinpaintbrowser/deploy/`。
+- **后续约定**：每次修改部署版配置或代码后，必须将修改后的配置和代码同步回本地运行/验证目录 `/Users/siyangming/Desktop/genomics-data/proteinpaintbrowser`，并提交推送到 GitHub 仓库默认开发分支（`master` / `plantomicsbrowser`）。

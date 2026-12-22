@@ -1,0 +1,68 @@
+{
+  "debugmode": false,
+  "defaultgenome": "OsIRGSP1058",
+  "genomes": [
+    {
+      "name": "hg38",
+      "species": "human",
+      "file": "./server/genome/hg38.js",
+      "datasets": [],
+      "updateAttr": [
+        ["defaultcoord", {"chr": "chr17", "start": 7600000, "stop": 7750000, "gene": "TP53"}],
+        ["majorchr", "chr1\t248956422\nchr17\t83257441"],
+        ["minorchr", ""],
+        ["proteindomain", {"dbfile": "anno/db/proteindomain.sorf.hg38.db", "statement": "select data from domain where isoform=? collate nocase"}],
+        ["repeatmasker", null],
+        ["fimo_motif", null],
+        ["termdbs", null],
+        ["tracks", [
+          {"__isgene": true, "translatecoding": true, "file": "anno/refGene.hg38.gz", "type": "bedj", "name": "RefGene", "stackheight": 16, "stackspace": 1, "vpad": 4, "color": "#1D591D"},
+          {"__isgene": true, "translatecoding": true, "file": "anno/sorf_genes.bed.gz", "type": "bedj", "name": "sORF Genes", "stackheight": 16, "stackspace": 1, "vpad": 4, "color": "#32CD32"},
+          {"translatecoding": true, "file": "anno/uorf_human.bed.gz", "type": "bedj", "name": "uORF Genes", "stackheight": 16, "stackspace": 1, "vpad": 4, "color": "#FFD700"},
+          {"type": "bedj", "name": "sORF Regions", "file": "anno/sorf_regions.bed.gz", "stackheight": 15, "stackspace": 1, "vpad": 4, "color": "#00CED1"},
+          {"type": "bedj", "name": "AMP Candidates", "file": "anno/amp_candidates.bed.gz", "stackheight": 15, "stackspace": 1, "vpad": 4, "color": "#FF6347"},
+          {"type": "bedj", "name": "Pfam Domains", "file": "anno/pfam_domains.bed.gz", "stackheight": 15, "stackspace": 1, "vpad": 4, "color": "#9370DB"},
+          {"type": "bedj", "name": "Signal Peptide", "file": "anno/signal_peptide.bed.gz", "stackheight": 15, "stackspace": 1, "vpad": 4, "color": "#3CB371"},
+          {"type": "bedj", "name": "TM Domain", "file": "anno/tm_domain.bed.gz", "stackheight": 15, "stackspace": 1, "vpad": 4, "color": "#FFA500"},
+          {"type": "bedj", "name": "MHC Strong Binders", "file": "anno/mhc_strong_binders.bed.gz", "stackheight": 15, "stackspace": 1, "vpad": 4, "color": "#DC143C"}
+        ]]
+      ]
+    },
+    {
+      "name": "hg19",
+      "species": "human",
+      "file": "./server/genome/hg19.js",
+      "datasets": [],
+      "updateAttr": [
+        ["defaultcoord", {"chr": "chr17", "start": 7540000, "stop": 7690000}]
+      ]
+    },
+    {
+      "name": "OsIRGSP1058",
+      "species": "rice",
+      "file": "./server/genome/OsIRGSP1058.js",
+      "datasets": [
+        {"name": "RiceVarMap", "jsfile": "./server/dataset/ricevarmap.OsIRGSP1058.js"}
+      ],
+      "updateAttr": [
+        ["defaultcoord", {"chr": "chr1", "start": 1, "stop": 150000}],
+        ["majorchr", "chr1\t43270923"],
+        ["minorchr", ""],
+        ["fimo_motif", null],
+        ["termdbs", null]
+      ]
+    }
+  ],
+  "tpmasterdir": "data/tp",
+  "whiteListPaths": ["proteinpaint_demo", "pob-uploads"],
+  "cachedir": "cache",
+  "URL": "http://localhost:8000",
+  "port": 8000,
+  "backend_only": false,
+  "allow_env_overrides": true,
+  "allowedEmbedders": ["*"],
+  "ssl": false,
+  "features": {
+    "disableFileCache": true
+  }
+}
