@@ -987,3 +987,11 @@ lab65 资源：128 CPU（Xeon Platinum 8352Y）、503GB 内存；当前 PATH 中
   - lab65：`/data1/users/siyangming/PlantOmicsBrowser/rice350_9311_HHZ/bench_chr1/variantAnnotation/out/{native,plantomicsbrowser}/`，与 `bench_chr1/output/{native,plantomicsbrowser}/` 一致。
   - 统计：`work/annotation_stats/annotation_stats.json`（6,984 records / 8,219 ALT alleles；VEP CSQ 6,984/6,984；SnpEff 6,984/6,984；ANNOVAR 6,984/6,984，缺失 0）；`out/ricevarmap_annotation_summary.tsv` 82 行分类统计。
 - **PlantOmicsBrowser 本地配置**：`server/dataset/ricevarmap.OsIRGSP1058.ts`（并编译 `.js`）将 `infoFields` 扩展为 60 个字段，全部新增字段可在变异详情中查看；本地 RiceVarMap 数据已替换为完整注释 BCF，本地 `/termdb/config` 返回 60 个字段、`/termdb/mds3` 返回新字段；无头浏览器验证 `SPL` 蛋白视图仍正常显示 `Protein length`、结构域色块与 `p.xxx` 氨基酸变化；无页面错误。
+
+---
+
+## 25. 完整 60 字段 RiceVarMap 注释部署到 TraeSite（2026-12-25）
+
+- 将完整注释 BCF（60 个 INFO 字段）与扩展后的 `ricevarmap.OsIRGSP1058.ts`/`.js` 更新到部署源并重新部署到 Site `37qcb7zs5hi9n5tm2wg`。
+- Deployment `dep_6b2e5a7fa56c8ee0167b095e`，状态 `succeeded`，URL `https://37qcb7zs5hi9n5tm2wg.traesite.cn/`；服务端 ZIP `16,710,786` bytes（上限 `262,144,000`），静态资源 `28,125,707` bytes（上限 `1,073,741,824`），访问策略保持 `public`。
+- 线上验证：`/termdb/config` 返回 60 个 `infoFields`，包含 `VEP_ALL_CONSEQ`、`VEP_CDS_POSITION`、`VEP_CODONS`、`SNPEFF_TRANSCRIPT`、`SNPEFF_AA_POS`、`SNPEFF_LOF`、`ANNOVAR_AA_CHANGE` 等；`POST /termdb/mds3` 查询 `chr1:7000-9500` 返回 27 个点并带新增字段；`/healthcheck` 为 `ok`、`dsSummary.done=1`；无头浏览器验证 `SPL` 仍显示 `Protein length` 与 6 个 `p.xxx` 氨基酸标签，无页面错误。
