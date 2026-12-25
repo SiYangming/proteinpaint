@@ -15,6 +15,8 @@ cp -R "$ROOT/data/tp/." "$RUNTIME_ROOT/tp/"
 find "$RUNTIME_ROOT/tp" -type f -name '*.b64' | while IFS= read -r f; do
 	node -e 'const fs=require("fs");const p=process.argv[1];const s=fs.readFileSync(p,"utf8").trim();fs.writeFileSync(p.slice(0,-4),Buffer.from(s,"base64"))' "$f"
 done
+# tabix validates that an index is not older than its data file
+find "$RUNTIME_ROOT/tp" -type f -name '*.tbi' -exec touch {} +
 
 export PP_SERVERCONFIG_OVERRIDES="$(node -e '
 const path=require("path");

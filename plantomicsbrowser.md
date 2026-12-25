@@ -946,3 +946,17 @@ lab65 资源：128 CPU（Xeon Platinum 8352Y）、503GB 内存；当前 PATH 中
 
 - Obsidian 管理目录已建立：`02 萃取/variantAnnotation/`，目录结构参考 `PlanteccDNADB/02 萃取/eccAnnotation`，包含 `README.md`、`environment.yml`、`config/reference_map.tsv`、`scripts/`（`00_check_env.sh`、VEP `01_run_vep_ricevarmap.sh`、SnpEff `02_run_snpeff_ricevarmap.sh`、ANNOVAR 建库与运行 `03_*`、合并 `04_merge_annotation_fields.py`、`run_pipeline.sh`）、`legacy/`、`work/logs/`、`work/annotation_stats/merge_stats.json`、`out/ricevarmap_annotation_summary.tsv`，共 22 个文件。
 - 同一份代码/配置同步保存到仓库 `scripts/variantAnnotation/`，便于 GitHub 版本管理与后续复现。
+
+---
+
+## 22. RiceVarMap 三注释重新部署 TraeSite（2026-12-25）
+
+- 使用当前 `plantomicsbrowser` 提交树（`ef280bcd4`）重新准备 Node.js 20 FunctionWeb 部署源，本地重编 `client`（esbuild）与 `front`（webpack）静态 bundle，包含 `PlantOmicsBrowser` 品牌与首页标题；`/bin/`、`/cards/` 作为静态资源独立上传，服务端 ZIP 保留精简源码与部署数据。
+- 部署数据准备：将最小 `data/tp` 中的 genomes/refGene/tbi、sORF/uORF 等 8 个 bed.gz/tbi、RiceVarMap BCF/CSI 编码为 `.b64`（避免嵌套压缩包预检超限），并在 `data/tp/anno/db/` 加入 `proteindomain.sorf.hg38.db`、`proteindomain.OsIRGSP1058.db`；运行时由 `run.sh` 解码到 `${TMPDIR}`。
+- 部署适配修复（已回写仓库 `deploy/`）：
+  - `deploy/build.sh`：补齐 `@sjcrh` 共享包运行时复制（`proteinpaint-shared`、`proteinpaint-types`、`augen`、`proteinpaint-python`、`proteinpaint-r`、`proteinpaint-rust` 的 `package.json`/`index.js`/`dist`），复制 `server/package.json`；产物检查改为逐项报出缺失文件；部署源临时锁定 `better-sqlite3@12.8.0` 并 rebuild target Node 20（13.2.0 的 prebuilt 需要 GLIBC_2.33，线上运行时 glibc 较旧）。
+  - `deploy/run.sh`：解码 `.b64` 后 `touch` 所有 `.tbi`，保证 tabix 索引不早于数据文件。
+  - `deploy/serverconfig.json`：最小数据集下为 hg38 关闭 `snp`/`hicenzymefragment`/`blacklists`，为 hg19 关闭 `proteindomain`/`repeatmasker`/`snp`/`hicenzymefragment`/`hicdomain`/`blacklists` 并将 tracks 限定为 RefGene，避免初始化校验读取未上传的大文件。
+  - `public/index.html`：标题修正为 `PlantOmicsBrowser`。
+- 成功部署：Site `37qcb7zs5hi9n5tm2wg`，Deployment `dep_6b2e3801527ba343a57e2336`，URL `https://37qcb7zs5hi9n5tm2wg.traesite.cn/`，状态 `succeeded`，当前访问策略 `public`（`access_policy=2`）；上传大小：服务端 ZIP `9,367,852` bytes（上限 `262,144,000`），静态资源 `28,125,707` bytes（上限 `1,073,741,824`）。
+- 线上验证：`/healthcheck` 返回 `status=ok`、RiceVarMap `dsSummary.done=1`；`/termdb/config?genome=OsIRGSP1058&dslabel=RiceVarMap` 返回新增 `SNPEFF_IMPACT`（4 类）、`SNPEFF_ANNOTATION`、`SNPEFF_GENE`、`SNPEFF_HGVSP`、`SNPEFF_HGVSC`、`ANNOVAR_FUNC`（8 类）、`ANNOVAR_EXONIC_FUNC`（9 类）、`ANNOVAR_GENE`、`ANNOVAR_GENE_DETAIL`、`ANNOVAR_AA_CHANGE`；`POST /termdb/mds3` 查询 `chr1:7000-9500` 返回结果包含 `SNPEFF_IMPACT`、`SNPEFF_ANNOTATION`、`ANNOVAR_FUNC` 等字段；首页标题为 `PlantOmicsBrowser`。

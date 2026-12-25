@@ -15,6 +15,9 @@
         ["repeatmasker", null],
         ["fimo_motif", null],
         ["termdbs", null],
+        ["snp", null],
+        ["hicenzymefragment", null],
+        ["blacklists", null],
         ["tracks", [
           {"__isgene": true, "translatecoding": true, "file": "anno/refGene.hg38.gz", "type": "bedj", "name": "RefGene", "stackheight": 16, "stackspace": 1, "vpad": 4, "color": "#1D591D"},
           {"__isgene": true, "translatecoding": true, "file": "anno/sorf_genes.bed.gz", "type": "bedj", "name": "sORF Genes", "stackheight": 16, "stackspace": 1, "vpad": 4, "color": "#32CD32"},
@@ -34,7 +37,16 @@
       "file": "./server/genome/hg19.js",
       "datasets": [],
       "updateAttr": [
-        ["defaultcoord", {"chr": "chr17", "start": 7540000, "stop": 7690000}]
+        ["defaultcoord", {"chr": "chr17", "start": 7540000, "stop": 7690000}],
+        ["proteindomain", null],
+        ["repeatmasker", null],
+        ["snp", null],
+        ["hicenzymefragment", null],
+        ["hicdomain", null],
+        ["blacklists", null],
+        ["tracks", [
+          {"__isgene": true, "translatecoding": true, "file": "anno/refGene.hg19.gz", "type": "bedj", "name": "RefGene", "stackheight": 16, "stackspace": 1, "vpad": 4, "color": "#1D591D"}
+        ]]
       ]
     },
     {
