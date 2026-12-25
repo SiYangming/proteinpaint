@@ -960,3 +960,13 @@ lab65 资源：128 CPU（Xeon Platinum 8352Y）、503GB 内存；当前 PATH 中
   - `public/index.html`：标题修正为 `PlantOmicsBrowser`。
 - 成功部署：Site `37qcb7zs5hi9n5tm2wg`，Deployment `dep_6b2e3801527ba343a57e2336`，URL `https://37qcb7zs5hi9n5tm2wg.traesite.cn/`，状态 `succeeded`，当前访问策略 `public`（`access_policy=2`）；上传大小：服务端 ZIP `9,367,852` bytes（上限 `262,144,000`），静态资源 `28,125,707` bytes（上限 `1,073,741,824`）。
 - 线上验证：`/healthcheck` 返回 `status=ok`、RiceVarMap `dsSummary.done=1`；`/termdb/config?genome=OsIRGSP1058&dslabel=RiceVarMap` 返回新增 `SNPEFF_IMPACT`（4 类）、`SNPEFF_ANNOTATION`、`SNPEFF_GENE`、`SNPEFF_HGVSP`、`SNPEFF_HGVSC`、`ANNOVAR_FUNC`（8 类）、`ANNOVAR_EXONIC_FUNC`（9 类）、`ANNOVAR_GENE`、`ANNOVAR_GENE_DETAIL`、`ANNOVAR_AA_CHANGE`；`POST /termdb/mds3` 查询 `chr1:7000-9500` 返回结果包含 `SNPEFF_IMPACT`、`SNPEFF_ANNOTATION`、`ANNOVAR_FUNC` 等字段；首页标题为 `PlantOmicsBrowser`。
+
+---
+
+## 23. 修复 RiceVarMap 水稻转录本蛋白视图与 PROTEIN 图例色彩（2026-12-25）
+
+- **现象**：线上 RiceVarMap 的水稻转录本蛋白页（如 `SPL`）只显示 `RNA bp len` 坐标，蛋白轨道为灰色，缺少与 `PROTEIN` 图例颜色对应的结构域色块，变异标签也只显示 `c.xxx` 而缺少 `p.xxx` 氨基酸变化。
+- **根因**：线上部署源使用的 `data/tp/anno/genes.OsIRGSP1058.db` 仍是 48KB 精简旧库（29 个基因），缺少 `cdslen`/`codingstart`/`codingstop`/`coding`/`utr5`/`utr3` 等 CDS 信息；前端 `block.init` 在 `model.cdslen` 为空时退回 RNA 模式，因此不绘制蛋白结构域轨道色块。本地使用完整 `genomics-data/tp` 中的 34MB 水稻基因库，故本地正常。
+- **修复**：重新准备部署源时将 `data/tp/anno/genes.OsIRGSP1058.db` 替换为完整基因库（42,584 条转录本，含 CDS/coding 坐标），重新打包部署；其余注释 BCF、图例字段、`PlantOmicsBrowser` 品牌与静态资源保持不变。
+- **部署**：Deployment `dep_6b2e3b7a87849b93aaf3acf5`，状态 `succeeded`，URL `https://37qcb7zs5hi9n5tm2wg.traesite.cn/`；服务端 ZIP `16,604,922` bytes（上限 `262,144,000`），静态资源 `28,125,707` bytes（上限 `1,073,741,824`）；访问策略保持 `public`（`access_policy=2`）。
+- **线上验证**（无头浏览器打开 `/?genome=OsIRGSP1058&mds3=RiceVarMap&gene=SPL`）：坐标变为 `Protein length`；`PROTEIN` 图例的紫色/青色分别对应蛋白轨道上的结构域色块；变异标签恢复 `p.Leu145=`、`p.Lys148Asn`、`p.Ala180Thr`、`p.Thr400Met`、`p.Asp498=`、`p.Gly510=` 等氨基酸变化；`/healthcheck` 为 `ok`，RiceVarMap `SNPEFF_*`/`ANNOVAR_*` 字段保持正常。
