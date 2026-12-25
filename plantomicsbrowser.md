@@ -915,4 +915,34 @@ lab65 资源：128 CPU（Xeon Platinum 8352Y）、503GB 内存；当前 PATH 中
   - `deploy/build.sh`：Node.js 20 FunctionWeb 构建脚本（官方 npm registry、better-sqlite3 兼容重建、构建与产物校验）
   - `deploy/run.sh`：运行时脚本（将 `data/tp` 复制到 `${TMPDIR:-/tmp}`，解码 `.b64` 数据，通过 `PP_SERVERCONFIG_OVERRIDES` 注入临时 `tpmasterdir/cachedir/port`）
 - 同步修正仓库根 `serverconfig.json` 的 `defaultgenome` 为 `OsIRGSP1058`；同步本地运行/验证目录 `proteinpaintbrowser/serverconfig.json` 的 `whiteListPaths`，并将 `deploy/` 模板复制到 `proteinpaintbrowser/deploy/`。
-- **后续约定**：每次修改部署版配置或代码后，必须将修改后的配置和代码同步回本地运行/验证目录 `/Users/siyangming/Desktop/genomics-data/proteinpaintbrowser`，并提交推送到 GitHub 仓库默认开发分支（`master` / `plantomicsbrowser`）。
+- **后续约定**：每次修改部署版配置或代码后，必须将修改后的配置和代码同步回本地运行/验证目录（旧目录 `/Users/siyangming/Desktop/genomics-data/proteinpaintbrowser` 已不存在；当前本地验证在 `/Users/siyangming/GitHub/proteinpaint`，`../tp` 指向 `/Users/siyangming/Desktop/genomics-data/tp`），并提交推送到 GitHub 仓库默认开发分支（`master` / `plantomicsbrowser`）。
+
+---
+
+## 21. RiceVarMap 三注释补齐与代码归档（2026-12-25）
+
+### 21.1 SnpEff 补跑
+
+- 在 lab65 使用 SnpEff 5.4c 内置 `Oryza_sativa` 数据库直接对 `input/ricevarmap/ricevarmap.vcf`（6,984 条记录 / 8,219 个 ALT）运行 `snpEff ann -noStats Oryza_sativa`，6,984/6,984 记录全部命中。
+- 生成 `output/ricevarmap_snpeff.vcf`，保留原始 `ANN`/`LOF`/`NMD` INFO，并按最高 `Annotation_Impact` 摘要为 `SNPEFF_IMPACT`、`SNPEFF_ANNOTATION`、`SNPEFF_GENE`、`SNPEFF_HGVSC`、`SNPEFF_HGVSP`。
+- SnpEff IMPACT（记录级）：HIGH 26 / MODERATE 171 / LOW 156 / MODIFIER 6,631。
+- 早期按坐标从 `9311_HHZ_350_annotated.vcf.gz`（文件名带不可见不换行空格）回填的方案仅匹配约 1,492/8,219 alleles，覆盖不足，已停用并仅留作 legacy 对照。
+
+### 21.2 ANNOVAR refGene（chr1-chr2）
+
+- 从 `chr1_2.sorted.gff3.gz` 与 `OsIRGSP1058.gz` 构建 ANNOVAR `refGene`/mRNA 库；修复 GFF 坐标排序导致首外显子/早外显子早于 mRNA 行而漏建的问题，改为两阶段解析（先收集 transcript，再挂载 exon/CDS）。
+- 重建后 refGene 库包含 11,530 条转录本 / 9,550 个唯一基因条目；对 RiceVarMap 6,984 条记录运行 `table_annovar.pl -buildver OsIRGSP1058 -protocol refGene -operation g -vcfinput -nastring . -polish`，`exit 0`。
+- ANNOVAR 输出会按 indel 规范化/多等位拆分（8,219 unique variants），合并时按原始 VCF ID（`Otherinfo6`）归并回原始 6,984 条记录，6,984/6,984 命中，缺失 0。
+- 合并字段：`ANNOVAR_FUNC`、`ANNOVAR_GENE`、`ANNOVAR_GENE_DETAIL`、`ANNOVAR_EXONIC_FUNC`、`ANNOVAR_AA_CHANGE`；ANNOVAR 分类计数见 `out/ricevarmap_annotation_summary.tsv`（记录级含外显子注释 313 条；ANNOVAR 的 upstream/downstream 默认 1 kb 窗口，更远位点为带最近基因距离的 intergenic）。
+
+### 21.3 BCF 合并与 dataset 配置
+
+- 合并脚本 `04_merge_annotation_fields.py` 以原始备份 `ricevarmap.OsIRGSP1058.bcf.gz.bak.20261225`（含 VEP 字段）为底本，按 `(CHROM,POS,REF,ALT)` 合并 SnpEff，按原始 VCF ID 合并 ANNOVAR；生成 `ricevarmap.OsIRGSP1058.bcf.gz`（630KB，6,984 记录 / 8,219 ALT）及 `.csi` 索引，已替换 `/Users/siyangming/Desktop/genomics-data/tp/OsIRGSP1058/`。
+- 合并后 INFO 新增 SnpEff `ANN`/`LOF`/`NMD`/`SNPEFF_*` 与 ANNOVAR `ANNOVAR_*` 字段；VEP `CSQ`/`VEP_*` 与 `RVM_CLASS`/`RiceVarMap_AF` 保持不变。
+- 更新 `server/dataset/ricevarmap.OsIRGSP1058.ts`（并重新编译 `.js`）：`dsinfo` 的功能注释来源更新为 `Ensembl VEP 116.3 (GFF3, IRGSP-1.0) + SnpEff 5.4c + ANNOVAR (chr1-chr2 refGene)`；`infoFields` 新增 SnpEff 5 项（IMPACT 带 legend 分类）与 ANNOVAR 5 项（`ANNOVAR_FUNC`、`ANNOVAR_EXONIC_FUNC` 带 legend 分类，含 stopgain/startloss/stoploss）。
+- 本地验证：本地服务（Node 26，`NODE_BIN` 指向 `/opt/homebrew/Cellar/node/26.12.0/bin/node`）已在端口 3456 启动；`GET /termdb/config?genome=OsIRGSP1058&dslabel=RiceVarMap` 返回全部新增 INFO 字段与 category 配置；`POST /termdb/mds3` 查询 `chr1:7000-9500` 返回 27 个变异点并包含 `SNPEFF_IMPACT`、`SNPEFF_ANNOTATION`、`ANNOVAR_FUNC`、`ANNOVAR_EXONIC_FUNC`、`ANNOVAR_AA_CHANGE` 等字段。
+
+### 21.4 本地管理目录与仓库归档
+
+- Obsidian 管理目录已建立：`02 萃取/variantAnnotation/`，目录结构参考 `PlanteccDNADB/02 萃取/eccAnnotation`，包含 `README.md`、`environment.yml`、`config/reference_map.tsv`、`scripts/`（`00_check_env.sh`、VEP `01_run_vep_ricevarmap.sh`、SnpEff `02_run_snpeff_ricevarmap.sh`、ANNOVAR 建库与运行 `03_*`、合并 `04_merge_annotation_fields.py`、`run_pipeline.sh`）、`legacy/`、`work/logs/`、`work/annotation_stats/merge_stats.json`、`out/ricevarmap_annotation_summary.tsv`，共 22 个文件。
+- 同一份代码/配置同步保存到仓库 `scripts/variantAnnotation/`，便于 GitHub 版本管理与后续复现。

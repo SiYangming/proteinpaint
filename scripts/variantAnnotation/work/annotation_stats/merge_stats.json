@@ -1,0 +1,10 @@
+{
+  "records": 6984,
+  "matched_snpeff": 6984,
+  "matched_annovar": 6984,
+  "missing_snpeff": 0,
+  "missing_annovar": 0,
+  "missing_snpeff_sample": [],
+  "missing_annovar_sample": [],
+  "out": "/tmp/ricevarmap_annot/ricevarmap.OsIRGSP1058.all_annotated.vcf"
+}

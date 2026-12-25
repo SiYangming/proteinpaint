@@ -1,0 +1,27 @@
+section	field	value	count	note
+dataset	records	6,984 records	6984	RiceVarMap chr1-chr2 subset
+dataset	alt_alleles	8,219 ALT alleles	8219	Original multiallelic records preserved
+vep	VEP_IMPACT	MODIFIER	6621	record-level summary
+vep	VEP_IMPACT	MODERATE	172	record-level summary
+vep	VEP_IMPACT	LOW	163	record-level summary
+vep	VEP_IMPACT	HIGH	28	record-level summary
+snpeff	SNPEFF_IMPACT	MODIFIER	6631	record-level summary
+snpeff	SNPEFF_IMPACT	MODERATE	171	record-level summary
+snpeff	SNPEFF_IMPACT	LOW	156	record-level summary
+snpeff	SNPEFF_IMPACT	HIGH	26	record-level summary
+annovar	ANNOVAR_FUNC	intergenic	4019	split by | across alleles/transcripts
+annovar	ANNOVAR_FUNC	upstream	1222	split by | across alleles/transcripts
+annovar	ANNOVAR_FUNC	downstream	773	split by | across alleles/transcripts
+annovar	ANNOVAR_FUNC	intronic	747	split by | across alleles/transcripts
+annovar	ANNOVAR_FUNC	exonic	313	split by | across alleles/transcripts
+annovar	ANNOVAR_FUNC	UTR3	202	split by | across alleles/transcripts
+annovar	ANNOVAR_FUNC	UTR5	108	split by | across alleles/transcripts
+annovar	ANNOVAR_FUNC	splicing	5	split by | across alleles/transcripts
+annovar	ANNOVAR_EXONIC_FUNC	nonsynonymous SNV	166	split by | across alleles/transcripts
+annovar	ANNOVAR_EXONIC_FUNC	synonymous SNV	122	split by | across alleles/transcripts
+annovar	ANNOVAR_EXONIC_FUNC	nonframeshift insertion	18	split by | across alleles/transcripts
+annovar	ANNOVAR_EXONIC_FUNC	frameshift insertion	15	split by | across alleles/transcripts
+annovar	ANNOVAR_EXONIC_FUNC	stopgain	9	split by | across alleles/transcripts
+annovar	ANNOVAR_EXONIC_FUNC	nonframeshift deletion	5	split by | across alleles/transcripts
+annovar	ANNOVAR_EXONIC_FUNC	frameshift deletion	2	split by | across alleles/transcripts
+annovar	ANNOVAR_EXONIC_FUNC	startloss	1	split by | across alleles/transcripts

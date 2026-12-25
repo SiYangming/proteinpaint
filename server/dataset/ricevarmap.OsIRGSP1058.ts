@@ -53,6 +53,55 @@ const vepimpact = {
 	}
 }
 
+const snpeffimpact = {
+	HIGH: {
+		color: '#f04124',
+		label: 'HIGH',
+		textcolor: 'white',
+		desc: 'SnpEff high impact (e.g. stop_gained, frameshift, splice donor/acceptor).'
+	},
+	MODERATE: {
+		color: '#e99002',
+		label: 'MODERATE',
+		textcolor: 'white',
+		desc: 'SnpEff moderate impact (e.g. missense, in-frame indel).'
+	},
+	LOW: {
+		color: '#5bc0de',
+		label: 'LOW',
+		textcolor: 'white',
+		desc: 'SnpEff low impact (e.g. synonymous).'
+	},
+	MODIFIER: {
+		color: '#ccc',
+		label: 'MODIFIER',
+		desc: 'SnpEff modifier (non-coding, regulatory, intronic or intergenic).'
+	}
+}
+
+const annovarf = {
+	exonic: { color: '#d9534f', label: 'exonic', textcolor: 'white', desc: 'Variant overlaps an exon.' },
+	splicing: { color: '#f0ad4e', label: 'splicing', textcolor: 'white', desc: 'Variant is within 2 bp of a splice site.' },
+	UTR5: { color: '#5bc0de', label: 'UTR5', textcolor: 'white', desc: "Variant is in a gene's 5' UTR." },
+	UTR3: { color: '#5bc0de', label: 'UTR3', textcolor: 'white', desc: "Variant is in a gene's 3' UTR." },
+	intronic: { color: '#777', label: 'intronic', textcolor: 'white', desc: 'Variant is in an intron.' },
+	upstream: { color: '#8e6bbf', label: 'upstream', desc: 'Variant is within 1 kb upstream of a gene.' },
+	downstream: { color: '#8e6bbf', label: 'downstream', desc: 'Variant is within 1 kb downstream of a gene.' },
+	intergenic: { color: '#ccc', label: 'intergenic', desc: 'Variant is intergenic.' }
+}
+
+const annovarexonic = {
+	'nonsynonymous SNV': { color: '#f04124', label: 'nonsynonymous SNV', textcolor: 'white', desc: 'Nonsynonymous SNV.' },
+	'synonymous SNV': { color: '#5bc0de', label: 'synonymous SNV', textcolor: 'white', desc: 'Synonymous SNV.' },
+	'frameshift insertion': { color: '#c9302c', label: 'frameshift insertion', textcolor: 'white', desc: 'Frameshift insertion.' },
+	'frameshift deletion': { color: '#c9302c', label: 'frameshift deletion', textcolor: 'white', desc: 'Frameshift deletion.' },
+	'nonframeshift insertion': { color: '#e99002', label: 'nonframeshift insertion', textcolor: 'white', desc: 'Non-frameshift insertion.' },
+	'nonframeshift deletion': { color: '#e99002', label: 'nonframeshift deletion', textcolor: 'white', desc: 'Non-frameshift deletion.' },
+	stopgain: { color: '#8e2a24', label: 'stopgain', textcolor: 'white', desc: 'Nonsense SNV introducing a stop codon.' },
+	startloss: { color: '#8e2a24', label: 'startloss', textcolor: 'white', desc: 'SNV abolishing the start codon.' },
+	stoploss: { color: '#8e2a24', label: 'stoploss', textcolor: 'white', desc: 'SNV removing the stop codon.' }
+}
+
 export default {
 	isMds3: true,
 	dsinfo: [
@@ -60,7 +109,7 @@ export default {
 		{ k: 'Data type', v: 'SNV/Indel' },
 		{ k: 'Genome', v: 'Oryza sativa IRGSP-1.0' },
 		{ k: 'Panel', v: 'rice4k (4000 rice accessions), chr1-chr2 subset' },
-		{ k: 'Functional annotation', v: 'Ensembl VEP 116.3 (GFF3, IRGSP-1.0)' }
+		{ k: 'Functional annotation', v: 'Ensembl VEP 116.3 (GFF3, IRGSP-1.0) + SnpEff 5.4c + ANNOVAR (chr1-chr2 refGene)' }
 	],
 	genome: 'OsIRGSP1058',
 	queries: {
@@ -102,6 +151,49 @@ export default {
 					{
 						name: 'Protein position',
 						key: 'VEP_PROTEIN_POSITION'
+					},
+					{
+						name: 'SnpEff impact',
+						key: 'SNPEFF_IMPACT',
+						categories: snpeffimpact
+					},
+					{
+						name: 'SnpEff annotation',
+						key: 'SNPEFF_ANNOTATION'
+					},
+					{
+						name: 'SnpEff gene',
+						key: 'SNPEFF_GENE'
+					},
+					{
+						name: 'SnpEff protein change',
+						key: 'SNPEFF_HGVSP'
+					},
+					{
+						name: 'SnpEff coding change',
+						key: 'SNPEFF_HGVSC'
+					},
+					{
+						name: 'ANNOVAR function',
+						key: 'ANNOVAR_FUNC',
+						categories: annovarf
+					},
+					{
+						name: 'ANNOVAR exonic function',
+						key: 'ANNOVAR_EXONIC_FUNC',
+						categories: annovarexonic
+					},
+					{
+						name: 'ANNOVAR gene',
+						key: 'ANNOVAR_GENE'
+					},
+					{
+						name: 'ANNOVAR gene detail',
+						key: 'ANNOVAR_GENE_DETAIL'
+					},
+					{
+						name: 'ANNOVAR AA change',
+						key: 'ANNOVAR_AA_CHANGE'
 					}
 				]
 			}

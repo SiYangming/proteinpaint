@@ -1,0 +1,11 @@
+name: variantAnnotation
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11
+  - bcftools=1.21
+  - htslib=1.21
+  - ensembl-vep=116.3
+  - snpeff=5.4.0c
+  - perl=5.32.1
