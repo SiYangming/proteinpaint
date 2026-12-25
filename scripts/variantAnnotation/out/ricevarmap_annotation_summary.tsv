@@ -1,27 +1,83 @@
 section	field	value	count	note
 dataset	records	6,984 records	6984	RiceVarMap chr1-chr2 subset
 dataset	alt_alleles	8,219 ALT alleles	8219	Original multiallelic records preserved
+matching	snpeff	matched	6984	SnpEff matched by CHROM/POS/REF/ALT
+matching	annovar	matched	6984	ANNOVAR matched by original VCF ID/Otherinfo6
+matching	vep	csq records	6984	VEP CSQ records
 vep	VEP_IMPACT	MODIFIER	6621	record-level summary
 vep	VEP_IMPACT	MODERATE	172	record-level summary
 vep	VEP_IMPACT	LOW	163	record-level summary
 vep	VEP_IMPACT	HIGH	28	record-level summary
+vep	VEP_CONSEQ	upstream_gene_variant	3107	record-level summary
+vep	VEP_CONSEQ	intergenic_variant	1709	record-level summary
+vep	VEP_CONSEQ	downstream_gene_variant	795	record-level summary
+vep	VEP_CONSEQ	intron_variant	708	record-level summary
+vep	VEP_CONSEQ	3_prime_UTR_variant	201	record-level summary
+vep	VEP_CONSEQ	missense_variant	156	record-level summary
+vep	VEP_CONSEQ	synonymous_variant	116	record-level summary
+vep	VEP_CONSEQ	5_prime_UTR_variant	101	record-level summary
+vep	VEP_CONSEQ	splice_polypyrimidine_tract_variant&intron_variant	24	record-level summary
+vep	VEP_CONSEQ	frameshift_variant	13	record-level summary
+vep	VEP_CONSEQ	inframe_insertion	11	record-level summary
+vep	VEP_CONSEQ	splice_region_variant&splice_polypyrimidine_tract_variant&intron_variant	10	record-level summary
+vep	VEP_CONSEQ	splice_donor_region_variant&intron_variant	5	record-level summary
+vep	VEP_CONSEQ	stop_gained&frameshift_variant	4	record-level summary
+vep	VEP_CONSEQ	splice_acceptor_variant	3	record-level summary
+vep	VEP_CONSEQ	splice_donor_variant&5_prime_UTR_variant	2	record-level summary
+vep	VEP_CONSEQ	missense_variant&splice_region_variant	2	record-level summary
+vep	VEP_CONSEQ	splice_donor_5th_base_variant&intron_variant	2	record-level summary
+vep	VEP_CONSEQ	splice_region_variant&synonymous_variant	2	record-level summary
+vep	VEP_CONSEQ	splice_region_variant&intron_variant	2	record-level summary
+vep	VEP_CONSEQ	splice_region_variant&5_prime_UTR_variant	2	record-level summary
+vep	VEP_CONSEQ	inframe_deletion	2	record-level summary
+vep	VEP_CONSEQ	splice_donor_variant&splice_donor_5th_base_variant&coding_sequence_variant&intron_variant	2	record-level summary
+vep	VEP_CONSEQ	stop_gained	1	record-level summary
+vep	VEP_CONSEQ	start_lost&start_retained_variant&5_prime_UTR_variant	1	record-level summary
+vep	VEP_CONSEQ	stop_gained&inframe_insertion	1	record-level summary
+vep	VEP_CONSEQ	inframe_insertion&stop_retained_variant	1	record-level summary
+vep	VEP_CONSEQ	splice_donor_variant	1	record-level summary
 snpeff	SNPEFF_IMPACT	MODIFIER	6631	record-level summary
 snpeff	SNPEFF_IMPACT	MODERATE	171	record-level summary
 snpeff	SNPEFF_IMPACT	LOW	156	record-level summary
 snpeff	SNPEFF_IMPACT	HIGH	26	record-level summary
-annovar	ANNOVAR_FUNC	intergenic	4019	split by | across alleles/transcripts
-annovar	ANNOVAR_FUNC	upstream	1222	split by | across alleles/transcripts
-annovar	ANNOVAR_FUNC	downstream	773	split by | across alleles/transcripts
-annovar	ANNOVAR_FUNC	intronic	747	split by | across alleles/transcripts
-annovar	ANNOVAR_FUNC	exonic	313	split by | across alleles/transcripts
-annovar	ANNOVAR_FUNC	UTR3	202	split by | across alleles/transcripts
-annovar	ANNOVAR_FUNC	UTR5	108	split by | across alleles/transcripts
-annovar	ANNOVAR_FUNC	splicing	5	split by | across alleles/transcripts
-annovar	ANNOVAR_EXONIC_FUNC	nonsynonymous SNV	166	split by | across alleles/transcripts
-annovar	ANNOVAR_EXONIC_FUNC	synonymous SNV	122	split by | across alleles/transcripts
-annovar	ANNOVAR_EXONIC_FUNC	nonframeshift insertion	18	split by | across alleles/transcripts
-annovar	ANNOVAR_EXONIC_FUNC	frameshift insertion	15	split by | across alleles/transcripts
-annovar	ANNOVAR_EXONIC_FUNC	stopgain	9	split by | across alleles/transcripts
-annovar	ANNOVAR_EXONIC_FUNC	nonframeshift deletion	5	split by | across alleles/transcripts
-annovar	ANNOVAR_EXONIC_FUNC	frameshift deletion	2	split by | across alleles/transcripts
-annovar	ANNOVAR_EXONIC_FUNC	startloss	1	split by | across alleles/transcripts
+snpeff	SNPEFF_ANNOTATION	upstream_gene_variant	3539	record-level summary
+snpeff	SNPEFF_ANNOTATION	intergenic_region	1709	record-level summary
+snpeff	SNPEFF_ANNOTATION	downstream_gene_variant	973	record-level summary
+snpeff	SNPEFF_ANNOTATION	3_prime_UTR_variant	201	record-level summary
+snpeff	SNPEFF_ANNOTATION	missense_variant	159	record-level summary
+snpeff	SNPEFF_ANNOTATION	intron_variant	117	record-level summary
+snpeff	SNPEFF_ANNOTATION	synonymous_variant	116	record-level summary
+snpeff	SNPEFF_ANNOTATION	5_prime_UTR_variant	91	record-level summary
+snpeff	SNPEFF_ANNOTATION	splice_region_variant&intron_variant	26	record-level summary
+snpeff	SNPEFF_ANNOTATION	frameshift_variant	16	record-level summary
+snpeff	SNPEFF_ANNOTATION	5_prime_UTR_premature_start_codon_gain_variant	10	record-level summary
+snpeff	SNPEFF_ANNOTATION	conservative_inframe_insertion	7	record-level summary
+snpeff	SNPEFF_ANNOTATION	splice_acceptor_variant&intron_variant	3	record-level summary
+snpeff	SNPEFF_ANNOTATION	missense_variant&splice_region_variant	2	record-level summary
+snpeff	SNPEFF_ANNOTATION	frameshift_variant&stop_gained	2	record-level summary
+snpeff	SNPEFF_ANNOTATION	splice_region_variant&synonymous_variant	2	record-level summary
+snpeff	SNPEFF_ANNOTATION	splice_region_variant	2	record-level summary
+snpeff	SNPEFF_ANNOTATION	conservative_inframe_deletion	2	record-level summary
+snpeff	SNPEFF_ANNOTATION	splice_donor_variant&5_prime_UTR_variant&intron_variant	1	record-level summary
+snpeff	SNPEFF_ANNOTATION	stop_gained	1	record-level summary
+snpeff	SNPEFF_ANNOTATION	disruptive_inframe_insertion	1	record-level summary
+snpeff	SNPEFF_ANNOTATION	start_lost&conservative_inframe_deletion	1	record-level summary
+snpeff	SNPEFF_ANNOTATION	stop_retained_variant	1	record-level summary
+snpeff	SNPEFF_ANNOTATION	splice_donor_variant&intron_variant	1	record-level summary
+snpeff	SNPEFF_ANNOTATION	frameshift_variant&splice_donor_variant&splice_region_variant&intron_variant	1	record-level summary
+annovar	ANNOVAR_FUNC	intergenic	4019	split by | where multi-valued
+annovar	ANNOVAR_FUNC	upstream	1222	split by | where multi-valued
+annovar	ANNOVAR_FUNC	downstream	773	split by | where multi-valued
+annovar	ANNOVAR_FUNC	intronic	747	split by | where multi-valued
+annovar	ANNOVAR_FUNC	exonic	313	split by | where multi-valued
+annovar	ANNOVAR_FUNC	UTR3	202	split by | where multi-valued
+annovar	ANNOVAR_FUNC	UTR5	108	split by | where multi-valued
+annovar	ANNOVAR_FUNC	splicing	5	split by | where multi-valued
+annovar	ANNOVAR_EXONIC_FUNC	nonsynonymous SNV	166	split by | where multi-valued
+annovar	ANNOVAR_EXONIC_FUNC	synonymous SNV	122	split by | where multi-valued
+annovar	ANNOVAR_EXONIC_FUNC	nonframeshift insertion	18	split by | where multi-valued
+annovar	ANNOVAR_EXONIC_FUNC	frameshift insertion	15	split by | where multi-valued
+annovar	ANNOVAR_EXONIC_FUNC	stopgain	9	split by | where multi-valued
+annovar	ANNOVAR_EXONIC_FUNC	nonframeshift deletion	5	split by | where multi-valued
+annovar	ANNOVAR_EXONIC_FUNC	frameshift deletion	2	split by | where multi-valued
+annovar	ANNOVAR_EXONIC_FUNC	startloss	1	split by | where multi-valued

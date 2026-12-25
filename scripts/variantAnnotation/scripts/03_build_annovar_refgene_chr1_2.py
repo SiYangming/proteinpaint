@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import gzip, subprocess, os, json, time, re
 
-B = '/data1/users/siyangming/PlantOmicsBrowser/rice350_9311_HHZ/bench_chr1'
+B = os.environ.get('RICEVARMAP_BASE', '/data1/users/siyangming/PlantOmicsBrowser/rice350_9311_HHZ/bench_chr1')
 GFF = B + '/input/ref/chr1_2.sorted.gff3.gz'
 FA_GZ = B + '/input/ref/OsIRGSP1058.gz'
 OUTDIR = B + '/work/annovar_db_chr1_2'

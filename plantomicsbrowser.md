@@ -970,3 +970,20 @@ lab65 资源：128 CPU（Xeon Platinum 8352Y）、503GB 内存；当前 PATH 中
 - **修复**：重新准备部署源时将 `data/tp/anno/genes.OsIRGSP1058.db` 替换为完整基因库（42,584 条转录本，含 CDS/coding 坐标），重新打包部署；其余注释 BCF、图例字段、`PlantOmicsBrowser` 品牌与静态资源保持不变。
 - **部署**：Deployment `dep_6b2e3b7a87849b93aaf3acf5`，状态 `succeeded`，URL `https://37qcb7zs5hi9n5tm2wg.traesite.cn/`；服务端 ZIP `16,604,922` bytes（上限 `262,144,000`），静态资源 `28,125,707` bytes（上限 `1,073,741,824`）；访问策略保持 `public`（`access_policy=2`）。
 - **线上验证**（无头浏览器打开 `/?genome=OsIRGSP1058&mds3=RiceVarMap&gene=SPL`）：坐标变为 `Protein length`；`PROTEIN` 图例的紫色/青色分别对应蛋白轨道上的结构域色块；变异标签恢复 `p.Leu145=`、`p.Lys148Asn`、`p.Ala180Thr`、`p.Thr400Met`、`p.Asp498=`、`p.Gly510=` 等氨基酸变化；`/healthcheck` 为 `ok`，RiceVarMap `SNPEFF_*`/`ANNOVAR_*` 字段保持正常。
+
+---
+
+## 24. RiceVarMap 三注释完整流程（原生结果 + PlantOmicsBrowser 格式，2026-12-25）
+
+- **流程脚本**（仓库 `scripts/variantAnnotation/scripts/`，并同步到本地 Obsidian `variantAnnotation/` 与 lab65 `bench_chr1/variantAnnotation/`）：
+  - `00_check_env.sh`：检查参考 FASTA/GFF3、输入 VCF、VEP/SnpEff/ANNOVAR 与 bcftools。
+  - `01_run_vep_ricevarmap.sh`：运行 Ensembl VEP 116.3（GFF3 + IRGSP-1.0，移除不兼容的 `--database 0` 参数），输出 `output/native/vep/ricevarmap_vep.vcf` 及 summary/warnings。
+  - `02_run_snpeff_ricevarmap.sh`：运行 SnpEff 5.4c `Oryza_sativa`，输出 `output/native/snpeff/ricevarmap_snpeff.vcf`（保留完整 ANN/LOF/NMD）。
+  - `03_build_annovar_refgene_chr1_2.py` + `03_run_annovar_ricevarmap.sh`：构建 chr1-chr2 refGene 库（11,530 转录本 / 9,550 唯一基因条目）并运行 ANNOVAR，输出 `output/native/annovar/ricevarmap_annovar.*`（multianno.txt、multianno.vcf、exonic_variant_function、variant_function、avinput、refGene.log 等全部保留）。
+  - `04_merge_annotation_fields.py`：从三个原生结果转换生成 `output/plantomicsbrowser/ricevarmap.OsIRGSP1058.annotated.vcf`、`.bcf.gz` + `.csi`、`.info_fields.tsv`；保留原生 `CSQ`、`ANN`、`LOF`、`NMD`，并输出 VEP 全部 CSQ 字段摘要（29 个 VEP_* 字段，含 VEP_ALL_CONSEQ/GENES/TRANSCRIPTS）、SnpEff 16 个 ANN 字段摘要（SNPEFF_* 16 个 + LOF/NMD 摘要）、ANNOVAR 全部 5 个 refGene 注释列（ANNOVAR_*），共 60 个 INFO 字段；VEP 摘要选择逻辑按 VEP 标准严重度排序（与既有 BCF 8 个 VEP_* 字段逐位一致）。
+  - `run_pipeline.sh`：`all` 顺序执行检查、VEP、SnpEff、ANNOVAR、转换合并。
+- **输出归档（两套输出各保留一份）**：
+  - 本地：`/Users/siyangming/Library/Mobile Documents/iCloud~md~obsidian/Documents/Atlas/01 项目（Project）/植物基因组浏览器/02 萃取/variantAnnotation/out/{native,plantomicsbrowser}/`（共 24MB）
+  - lab65：`/data1/users/siyangming/PlantOmicsBrowser/rice350_9311_HHZ/bench_chr1/variantAnnotation/out/{native,plantomicsbrowser}/`，与 `bench_chr1/output/{native,plantomicsbrowser}/` 一致。
+  - 统计：`work/annotation_stats/annotation_stats.json`（6,984 records / 8,219 ALT alleles；VEP CSQ 6,984/6,984；SnpEff 6,984/6,984；ANNOVAR 6,984/6,984，缺失 0）；`out/ricevarmap_annotation_summary.tsv` 82 行分类统计。
+- **PlantOmicsBrowser 本地配置**：`server/dataset/ricevarmap.OsIRGSP1058.ts`（并编译 `.js`）将 `infoFields` 扩展为 60 个字段，全部新增字段可在变异详情中查看；本地 RiceVarMap 数据已替换为完整注释 BCF，本地 `/termdb/config` 返回 60 个字段、`/termdb/mds3` 返回新字段；无头浏览器验证 `SPL` 蛋白视图仍正常显示 `Protein length`、结构域色块与 `p.xxx` 氨基酸变化；无页面错误。

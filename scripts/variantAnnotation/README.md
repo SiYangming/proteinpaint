@@ -1,101 +1,110 @@
-# variantAnnotation（RiceVarMap 功能注释流程）
+# variantAnnotation（RiceVarMap 完整功能注释流程）
 
-## 目录职责
+将 RiceVarMap 输入 VCF 依次注释 VEP、SnpEff、ANNOVAR，保留三个软件的**原生结果**，再转换为 **PlantOmicsBrowser BCF 展示格式**。两种类型的输出各保留一份，并同步到本地 `variantAnnotation/` 与 lab65。
 
-- 目标管理目录：`02 萃取/variantAnnotation/`
-- 代码目录：`scripts/`、`environment.yml`、`legacy/`
-- 数据配置：`config/reference_map.tsv`
-- 工作目录：`work/`（`work/logs/` 运行日志、`work/annotation_stats/merge_stats.json` 合并统计）
-- 输出汇总：`out/ricevarmap_annotation_summary.tsv`
+## 目录结构
 
-本流程对 RiceVarMap 的 6,984 个位点（8,219 个 ALT 等位基因，chr1-chr2 subset）补齐 VEP + SnpEff + ANNOVAR 三种功能注释，并合并到 `ricevarmap.OsIRGSP1058.bcf.gz`。
+```text
+variantAnnotation/
+  README.md
+  environment.yml
+  config/reference_map.tsv
+  scripts/
+    00_check_env.sh
+    01_run_vep_ricevarmap.sh
+    02_run_snpeff_ricevarmap.sh
+    03_build_annovar_refgene_chr1_2.py
+    03_run_annovar_ricevarmap.sh
+    04_merge_annotation_fields.py
+    run_pipeline.sh
+  legacy/
+  out/
+    native/
+      vep/          VEP 原生 VCF + summary HTML + warnings
+      snpeff/       SnpEff 原生 VCF（ANN / LOF / NMD）
+      annovar/      ANNOVAR 原生 multianno.txt / multianno.vcf / exonic_variant_function / variant_function / avinput 等
+    plantomicsbrowser/
+      ricevarmap.OsIRGSP1058.annotated.vcf
+      ricevarmap.OsIRGSP1058.bcf.gz (+ .csi)
+      ricevarmap.OsIRGSP1058.info_fields.tsv
+    ricevarmap_annotation_summary.tsv
+  work/
+    annotation_stats/annotation_stats.json, merge_stats.json
+    logs/
+```
 
-## 环境与数据根
+## 环境与路径
 
-- 参考基因组：`OsIRGSP1058.gz`（IRGSP-1.0）
-- 基因注释：`chr1_2.sorted.gff3.gz`（RAP2022-09-01）
-- 输入 VCF：`ricevarmap.vcf`（6,984 条记录，8,219 ALT）
-- 注释 BCF：`/Users/siyangming/Desktop/genomics-data/tp/OsIRGSP1058/ricevarmap.OsIRGSP1058.bcf.gz`
-- 原始未合并 BCF 备份：`ricevarmap.OsIRGSP1058.bcf.gz.bak.20261225`（含 VEP 字段，作为合并输入）
-- lab65 工作目录：`/data1/users/siyangming/PlantOmicsBrowser/rice350_9311_HHZ/bench_chr1`
+- 输入 VCF：`/data1/users/siyangming/PlantOmicsBrowser/rice350_9311_HHZ/bench_chr1/input/ricevarmap/ricevarmap.vcf`（6,984 records / 8,219 ALT alleles）
+- 参考 FASTA：`input/ref/OsIRGSP1058.gz`
+- 基因注释：`input/ref/chr1_2.sorted.gff3.gz`
 - VEP 环境：`work/env_vep2`（Ensembl VEP 116.3）
-- SnpEff 环境：`/data1/users/siyangming/miniforge3/envs/snpeff`（SnpEff 5.4c，内置 `Oryza_sativa` 数据库）
-- ANNOVAR 脚本：`work/annovar/table_annovar.pl`（ANNOVAR 2025-03-02）
+- SnpEff 环境：`/data1/users/siyangming/miniforge3/envs/snpeff`（SnpEff 5.4c，内置 `Oryza_sativa`）
+- ANNOVAR：`work/annovar/table_annovar.pl` + `work/annovar_db_chr1_2/OsIRGSP1058_refGene.txt` / `_refGeneMrna.fa`
+- bcftools：`/data1/users/siyangming/miniforge3/envs/bcftools/bin/bcftools`
+- PlantOmicsBrowser 数据集配置：`proteinpaint/server/dataset/ricevarmap.OsIRGSP1058.ts`
 
-在 cmnode/lab65 上的环境初始化参考 `environment.yml` 与 `scripts/00_check_env.sh`。
+所有脚本支持 `RICEVARMAP_BASE` 覆盖工作根目录；输入、输出和临时路径也可用环境变量覆盖。
 
-## 三个注释工具
-
-### 1) Ensembl VEP 116.3
-
-脚本：`scripts/01_run_vep_ricevarmap.sh`。
-
-- 使用 GFF3 注释与 IRGSP-1.0 FASTA，对 RiceVarMap VCF 注释。
-- 输出 `output/ricevarmap_vep.vcf`，含原始 `CSQ` 与摘要 INFO：`VEP_CONSEQ`、`VEP_IMPACT`、`VEP_GENE`、`VEP_TRANSCRIPT`、`VEP_HGVSC`、`VEP_HGVSP`、`VEP_PROTEIN_POSITION`、`VEP_AMINO_ACIDS`。
-- 这些 VEP 字段已包含在原始 BCF 备份中；本次合并以该备份为底本保留 VEP 字段。
-
-### 2) SnpEff 5.4c
-
-脚本：`scripts/02_run_snpeff_ricevarmap.sh`。
-
-- 直接对 `ricevarmap.vcf` 全量运行 SnpEff `ann -noStats Oryza_sativa`，6,984/6,984 记录命中。
-- 保留原始 `ANN`、`LOF`、`NMD` INFO，并在合并时按最高 `Annotation_Impact`（HIGH > MODERATE > LOW > MODIFIER）摘要为 `SNPEFF_IMPACT`、`SNPEFF_ANNOTATION`、`SNPEFF_GENE`、`SNPEFF_HGVSC`、`SNPEFF_HGVSP`。
-- 早期备选的 `02b_backfill_snpeff_from_350_vcf.py` 按坐标从 350 材料注释 VCF 回填仅匹配 1,492/8,219 alleles，覆盖不足，**未用于最终结果**，仅留作 legacy 对照。
-
-### 3) ANNOVAR refGene
-
-脚本：`scripts/03_build_annovar_refgene_chr1_2.py` 与 `scripts/03_run_annovar_ricevarmap.sh`。
-
-- 从 `chr1_2.sorted.gff3.gz` + `OsIRGSP1058.gz` 构建 chr1-chr2 区域 ANNOVAR `refGene`/mRNA 库（修复了 GFF 按坐标排序导致首外显子早于 mRNA 行而漏建的问题，采用两阶段解析）。
-- 得到 11,530 条转录本 / 9,550 个唯一基因条目。
-- ANNOVAR `table_annovar.pl -buildver OsIRGSP1058 -protocol refGene -operation g -vcfinput -nastring . -polish` 输出 `ricevarmap_annovar.OsIRGSP1058_multianno.txt`。
-- 合并字段：`ANNOVAR_FUNC`、`ANNOVAR_GENE`、`ANNOVAR_GENE_DETAIL`、`ANNOVAR_EXONIC_FUNC`、`ANNOVAR_AA_CHANGE`。
-- ANNOVAR 的 indel 输入会按规范化/多等位拆分，因此合并时使用原始 VCF ID（`Otherinfo6`）归并回原始 6,984 条记录；ANNOVAR 的 `upstream/downstream` 默认窗口为 1 kb，所以更远位点显示为带最近基因距离的 `intergenic`。
-
-### 4) 合并与输出
-
-脚本：`scripts/04_merge_annotation_fields.py`。
-
-- 输入未合并的 VEP BCF 备份（可用 `RICEVARMAP_BCF` 覆盖）、SnpEff VCF（`RICEVARMAP_SNPEFF_VCF`）与 ANNOVAR multianno（`RICEVARMAP_ANNOVAR_TXT`）。
-- SnpEff 按 `(CHROM, POS, REF, ALT)` 匹配；ANNOVAR 优先按原始 VCF ID 匹配；多等位/多转录本注释用 `|` 拼接并去重。
-- 本次匹配：6,984/6,984 记录命中 SnpEff，6,984/6,984 命中 ANNOVAR，缺失 0。
-- 生成 BCF 后需建立 `.csi` 索引。
-
-## 运行
+## 一步运行
 
 在 lab65 上：
 
 ```bash
 cd /data1/users/siyangming/PlantOmicsBrowser/rice350_9311_HHZ/bench_chr1
-bash scripts/00_check_env.sh
-bash scripts/01_run_vep_ricevarmap.sh
-bash scripts/02_run_snpeff_ricevarmap.sh
-bash scripts/03_run_annovar_ricevarmap.sh
+RICEVARMAP_BASE="$PWD" bash variantAnnotation/scripts/run_pipeline.sh all
 ```
 
-本地合并（先把 SnpEff VCF 与 ANNOVAR multianno 下载到本地）：
+分步运行：
 
 ```bash
-export RICEVARMAP_BCF=/Users/siyangming/Desktop/genomics-data/tp/OsIRGSP1058/ricevarmap.OsIRGSP1058.bcf.gz.bak.20261225
-export RICEVARMAP_SNPEFF_VCF=/tmp/ricevarmap_annot/ricevarmap_snpeff.vcf
-export RICEVARMAP_ANNOVAR_TXT=/tmp/ricevarmap_annot/ricevarmap_annovar.OsIRGSP1058_multianno.txt
-python3 scripts/04_merge_annotation_fields.py
-bcftools view -Ob -o /tmp/ricevarmap_annot/ricevarmap.OsIRGSP1058.bcf.gz /tmp/ricevarmap_annot/ricevarmap.OsIRGSP1058.all_annotated.vcf
-bcftools index -f -c /tmp/ricevarmap_annot/ricevarmap.OsIRGSP1058.bcf.gz
-cp /tmp/ricevarmap_annot/ricevarmap.OsIRGSP1058.bcf.gz /Users/siyangming/Desktop/genomics-data/tp/OsIRGSP1058/ricevarmap.OsIRGSP1058.bcf.gz
-cp /tmp/ricevarmap_annot/ricevarmap.OsIRGSP1058.bcf.gz.csi /Users/siyangming/Desktop/genomics-data/tp/OsIRGSP1058/ricevarmap.OsIRGSP1058.bcf.gz.csi
+bash variantAnnotation/scripts/run_pipeline.sh check
+bash variantAnnotation/scripts/run_pipeline.sh vep
+bash variantAnnotation/scripts/run_pipeline.sh snpeff
+bash variantAnnotation/scripts/run_pipeline.sh annovar
+bash variantAnnotation/scripts/run_pipeline.sh convert
 ```
 
-## 当前结果
+`run_pipeline.sh all` 依次执行：环境检查 → VEP → SnpEff → ANNOVAR → 转换合并。
 
-- BCF 总记录数：6,984；ALT 等位基因数：8,219（保持原多等位结构，未拆分记录）。
-- INFO 字段：原有 `RVM_CLASS`、`RiceVarMap_AF`、VEP `CSQ`/`VEP_*` + 新增 SnpEff `ANN`/`LOF`/`NMD`/`SNPEFF_*` + ANNOVAR `ANNOVAR_*`。
-- SnpEff IMPACT（记录级）：HIGH 26 / MODERATE 171 / LOW 156 / MODIFIER 6,631。
-- ANNOVAR 功能：记录级含外显子注释 313 条，含 AAChange 313 条；其余以 intergenic、upstream/downstream、intronic、UTR 为主（`ANNOVAR_FUNC` 支持 `|` 拼接多注释）。
-- 合并统计见 `work/annotation_stats/merge_stats.json`；分类计数见 `out/ricevarmap_annotation_summary.tsv`。
-- 前端字段与 legend 配置在 `proteinpaint/server/dataset/ricevarmap.OsIRGSP1058.ts`（`infoFields`）。
+## 流程步骤与输出
+
+### 1) VEP（`01_run_vep_ricevarmap.sh`）
+
+使用 GFF3 + IRGSP-1.0 FASTA 注释输入 VCF，保留完整原生 CSQ 字段（Allele、Consequence、IMPACT、SYMBOL、Gene、Feature_type、Feature、BIOTYPE、EXON、INTRON、HGVSc、HGVSp、cDNA_position、CDS_position、Protein_position、Amino_acids、Codons、Existing_variation、DISTANCE、STRAND、FLAGS、SYMBOL_SOURCE、HGNC_ID、SOURCE、HGVS_OFFSET 等）。
+
+原生输出：`output/native/vep/ricevarmap_vep.vcf`（及 `_summary.html`、`_warnings.txt`）。
+
+### 2) SnpEff（`02_run_snpeff_ricevarmap.sh`）
+
+使用内置 `Oryza_sativa` 数据库运行 `snpEff ann -noStats`，保留完整原生 `ANN`（16 列）、`LOF`、`NMD`。
+
+原生输出：`output/native/snpeff/ricevarmap_snpeff.vcf`。
+
+### 3) ANNOVAR（`03_run_annovar_ricevarmap.sh`）
+
+先用 `03_build_annovar_refgene_chr1_2.py` 从 GFF3 + FASTA 构建 chr1-chr2 refGene/mRNA 库（两阶段解析，避免 GFF 按坐标排序导致首外显子早于 mRNA 行而漏建；11,530 transcripts / 9,550 unique gene entries），再运行 `table_annovar.pl -buildver OsIRGSP1058 -protocol refGene -operation g -vcfinput -nastring . -polish`。
+
+原生输出：`output/native/annovar/ricevarmap_annovar.OsIRGSP1058_multianno.txt`、`.OsIRGSP1058_multianno.vcf`、`.avinput`、`.refGene.exonic_variant_function`、`.refGene.exonic_variant_function.orig`、`.refGene.variant_function`、`.refGene.fa`、`.refGene.log`。多等位/indel 在原文件中按 ANNOVAR 规范化拆分，原始 VCF ID 保存在 `Otherinfo6`。
+
+### 4) 转换为 PlantOmicsBrowser 展示格式（`04_merge_annotation_fields.py`）
+
+脚本从三个原生结果构建 PlantOmicsBrowser BCF，并同时保留所有原生字段：
+
+- VEP：保留原始 `CSQ`，按 VEP 标准严重度排序选择最严重 CSQ 条目后输出全部摘要字段：`VEP_CONSEQ`、`VEP_IMPACT`、`VEP_GENE`、`VEP_TRANSCRIPT`、`VEP_HGVSC`、`VEP_HGVSP`、`VEP_PROTEIN_POSITION`、`VEP_AMINO_ACIDS`、`VEP_ALLELE`、`VEP_SYMBOL`、`VEP_GENE_ID`、`VEP_FEATURE_TYPE`、`VEP_BIOTYPE`、`VEP_EXON`、`VEP_INTRON`、`VEP_CDNA_POSITION`、`VEP_CDS_POSITION`、`VEP_CODONS`、`VEP_EXISTING_VARIATION`、`VEP_DISTANCE`、`VEP_STRAND`、`VEP_FLAGS`、`VEP_SYMBOL_SOURCE`、`VEP_HGNC_ID`、`VEP_SOURCE`、`VEP_HGVS_OFFSET`、`VEP_ALL_CONSEQ`、`VEP_ALL_GENES`、`VEP_ALL_TRANSCRIPTS`（以及未知 CSQ 扩展字段）。
+- SnpEff：保留原始 `ANN`/`LOF`/`NMD`，输出全部 16 个 ANN 字段摘要：`SNPEFF_ALLELE`、`SNPEFF_ANNOTATION`、`SNPEFF_IMPACT`、`SNPEFF_GENE`、`SNPEFF_GENE_ID`、`SNPEFF_FEATURE_TYPE`、`SNPEFF_TRANSCRIPT`、`SNPEFF_BIOTYPE`、`SNPEFF_RANK`、`SNPEFF_HGVSC`、`SNPEFF_HGVSP`、`SNPEFF_CDNA_POS`、`SNPEFF_CDS_POS`、`SNPEFF_AA_POS`、`SNPEFF_DISTANCE`、`SNPEFF_ERROR`，以及 `SNPEFF_LOF`/`SNPEFF_NMD` 摘要。
+- ANNOVAR：输出全部 refGene 注释列摘要：`ANNOVAR_FUNC`、`ANNOVAR_GENE`、`ANNOVAR_GENE_DETAIL`、`ANNOVAR_EXONIC_FUNC`、`ANNOVAR_AA_CHANGE`；完整原始列（含 `Otherinfo1-11`）保留在原生 multianno.txt 中。
+- 输出：`output/plantomicsbrowser/ricevarmap.OsIRGSP1058.annotated.vcf`、`ricevarmap.OsIRGSP1058.bcf.gz` + `.csi`、`ricevarmap.OsIRGSP1058.info_fields.tsv`、`work/annotation_stats/annotation_stats.json`。
+
+预期：6,984 records / 8,219 ALT alleles；VEP CSQ 6,984/6,984；SnpEff 6,984/6,984；ANNOVAR 6,984/6,984，缺失 0。
+
+## 已同步输出与验证
+
+- 本地归档：`/Users/siyangming/Library/Mobile Documents/iCloud~md~obsidian/Documents/Atlas/01 项目（Project）/植物基因组浏览器/02 萃取/variantAnnotation/out/`
+- lab65 归档：`/data1/users/siyangming/PlantOmicsBrowser/rice350_9311_HHZ/bench_chr1/variantAnnotation/out/`
+- 本地 PlantOmicsBrowser 数据已更新为完整注释 BCF，`ricevarmap.OsIRGSP1058.ts` 已加入全部新增 INFO 字段配置；本地 `/termdb/config` 返回 60 个字段，`/termdb/mds3` 返回新字段，水稻 `SPL` 蛋白视图正常显示 `Protein length`、结构域色块与 `p.xxx` 氨基酸变化。
 
 ## legacy
 
-- `legacy/summarize_chr1.py`、`legacy/build_annovar_refgene_chr1.py`、`legacy/extract_chr1.sh`：早期 chr1 benchmark 脚本，保留供追溯，不作为主流程入口。
-- `scripts/02b_backfill_snpeff_from_350_vcf.py`：早期低覆盖坐标回填方案，未用于最终结果。
+- `legacy/summarize_chr1.py`、`legacy/build_annovar_refgene_chr1.py`、`legacy/extract_chr1.sh`：早期 chr1 benchmark 脚本。
+- `scripts/02b_backfill_snpeff_from_350_vcf.py`：早期低覆盖坐标回填方案，仅作对照，不在主流程中。

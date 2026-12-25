@@ -1,0 +1,58 @@
+tool	info_field	source_field	description
+VEP	VEP_CONSEQ	Consequence	Most severe VEP consequence term
+VEP	VEP_IMPACT	IMPACT	Most severe VEP IMPACT
+VEP	VEP_GENE	aggregated/all CSQ	VEP gene/symbol (SYMBOL or Gene)
+VEP	VEP_TRANSCRIPT	Feature	VEP transcript
+VEP	VEP_HGVSC	HGVSc	VEP HGVSc
+VEP	VEP_HGVSP	HGVSp	VEP HGVSp protein change
+VEP	VEP_PROTEIN_POSITION	Protein_position	VEP protein position
+VEP	VEP_AMINO_ACIDS	Amino_acids	VEP amino acids
+VEP	VEP_ALLELE	Allele	VEP CSQ allele
+VEP	VEP_SYMBOL	SYMBOL	VEP gene symbol
+VEP	VEP_GENE_ID	Gene	VEP gene ID
+VEP	VEP_FEATURE_TYPE	Feature_type	VEP feature type
+VEP	VEP_BIOTYPE	BIOTYPE	VEP transcript biotype
+VEP	VEP_EXON	EXON	VEP exon number
+VEP	VEP_INTRON	INTRON	VEP intron number
+VEP	VEP_CDNA_POSITION	cDNA_position	VEP cDNA position
+VEP	VEP_CDS_POSITION	CDS_position	VEP CDS position
+VEP	VEP_CODONS	Codons	VEP codons
+VEP	VEP_EXISTING_VARIATION	Existing_variation	VEP existing variation
+VEP	VEP_DISTANCE	DISTANCE	VEP distance to transcript
+VEP	VEP_STRAND	STRAND	VEP transcript strand
+VEP	VEP_FLAGS	FLAGS	VEP flags
+VEP	VEP_SYMBOL_SOURCE	SYMBOL_SOURCE	VEP symbol source
+VEP	VEP_HGNC_ID	HGNC_ID	VEP HGNC ID
+VEP	VEP_SOURCE	SOURCE	VEP source
+VEP	VEP_HGVS_OFFSET	HGVS_OFFSET	VEP HGVS offset
+VEP	VEP_ALL_CONSEQ	aggregated/all CSQ	All VEP consequences across CSQ entries (pipe-separated)
+VEP	VEP_ALL_GENES	aggregated/all CSQ	All VEP genes across CSQ entries (pipe-separated)
+VEP	VEP_ALL_TRANSCRIPTS	aggregated/all CSQ	All VEP transcripts across CSQ entries (pipe-separated)
+VEP	VEP_CSQ_EXTRA_chr1_2_sorted_gff3_gz	chr1_2.sorted.gff3.gz	VEP CSQ extra field
+VEP	CSQ	CSQ (native VCF INFO)	Full native VEP CSQ annotations
+SnpEff	SNPEFF_ALLELE	ANN[0]	SnpEff ANN Allele
+SnpEff	SNPEFF_ANNOTATION	ANN[1]	SnpEff ANN Annotation
+SnpEff	SNPEFF_IMPACT	ANN[2]	Most severe SnpEff Annotation_Impact
+SnpEff	SNPEFF_GENE	ANN[3]	SnpEff ANN Gene_Name
+SnpEff	SNPEFF_GENE_ID	ANN[4]	SnpEff ANN Gene_ID
+SnpEff	SNPEFF_FEATURE_TYPE	ANN[5]	SnpEff ANN Feature_Type
+SnpEff	SNPEFF_TRANSCRIPT	ANN[6]	SnpEff ANN Feature_ID (transcript)
+SnpEff	SNPEFF_BIOTYPE	ANN[7]	SnpEff ANN Transcript_BioType
+SnpEff	SNPEFF_RANK	ANN[8]	SnpEff ANN Rank
+SnpEff	SNPEFF_HGVSC	ANN[9]	SnpEff ANN HGVS.c
+SnpEff	SNPEFF_HGVSP	ANN[10]	SnpEff ANN HGVS.p
+SnpEff	SNPEFF_CDNA_POS	ANN[11]	SnpEff ANN cDNA.pos/cDNA.length
+SnpEff	SNPEFF_CDS_POS	ANN[12]	SnpEff ANN CDS.pos/CDS.length
+SnpEff	SNPEFF_AA_POS	ANN[13]	SnpEff ANN AA.pos/AA.length
+SnpEff	SNPEFF_DISTANCE	ANN[14]	SnpEff ANN Distance
+SnpEff	SNPEFF_ERROR	ANN[15]	SnpEff ANN ERRORS/WARNINGS/INFO
+SnpEff	ANN	ANN (native VCF INFO)	Full native SnpEff ANN annotations
+SnpEff	LOF	LOF (native VCF INFO)	Full native SnpEff LOF annotations
+SnpEff	NMD	NMD (native VCF INFO)	Full native SnpEff NMD annotations
+SnpEff	SNPEFF_LOF	LOF	Sanitized LOF summary
+SnpEff	SNPEFF_NMD	NMD	Sanitized NMD summary
+ANNOVAR	ANNOVAR_FUNC	Func.refGene	ANNOVAR refGene function
+ANNOVAR	ANNOVAR_GENE	Gene.refGene	ANNOVAR refGene gene
+ANNOVAR	ANNOVAR_GENE_DETAIL	GeneDetail.refGene	ANNOVAR refGene gene detail
+ANNOVAR	ANNOVAR_EXONIC_FUNC	ExonicFunc.refGene	ANNOVAR refGene exonic function
+ANNOVAR	ANNOVAR_AA_CHANGE	AAChange.refGene	ANNOVAR refGene AA change

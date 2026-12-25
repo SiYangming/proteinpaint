@@ -194,7 +194,40 @@ export default {
 					{
 						name: 'ANNOVAR AA change',
 						key: 'ANNOVAR_AA_CHANGE'
-					}
+					},
+					{ name: 'VEP allele', key: 'VEP_ALLELE' },
+					{ name: 'VEP symbol', key: 'VEP_SYMBOL' },
+					{ name: 'VEP gene ID', key: 'VEP_GENE_ID' },
+					{ name: 'VEP feature type', key: 'VEP_FEATURE_TYPE' },
+					{ name: 'VEP biotype', key: 'VEP_BIOTYPE' },
+					{ name: 'VEP exon', key: 'VEP_EXON' },
+					{ name: 'VEP intron', key: 'VEP_INTRON' },
+					{ name: 'VEP cDNA position', key: 'VEP_CDNA_POSITION' },
+					{ name: 'VEP CDS position', key: 'VEP_CDS_POSITION' },
+					{ name: 'VEP codons', key: 'VEP_CODONS' },
+					{ name: 'VEP existing variation', key: 'VEP_EXISTING_VARIATION' },
+					{ name: 'VEP distance', key: 'VEP_DISTANCE' },
+					{ name: 'VEP strand', key: 'VEP_STRAND' },
+					{ name: 'VEP flags', key: 'VEP_FLAGS' },
+					{ name: 'VEP symbol source', key: 'VEP_SYMBOL_SOURCE' },
+					{ name: 'VEP HGNC ID', key: 'VEP_HGNC_ID' },
+					{ name: 'VEP source', key: 'VEP_SOURCE' },
+					{ name: 'VEP HGVS offset', key: 'VEP_HGVS_OFFSET' },
+					{ name: 'VEP all consequences', key: 'VEP_ALL_CONSEQ' },
+					{ name: 'VEP all genes', key: 'VEP_ALL_GENES' },
+					{ name: 'VEP all transcripts', key: 'VEP_ALL_TRANSCRIPTS' },
+					{ name: 'SnpEff gene ID', key: 'SNPEFF_GENE_ID' },
+					{ name: 'SnpEff feature type', key: 'SNPEFF_FEATURE_TYPE' },
+					{ name: 'SnpEff transcript', key: 'SNPEFF_TRANSCRIPT' },
+					{ name: 'SnpEff biotype', key: 'SNPEFF_BIOTYPE' },
+					{ name: 'SnpEff rank', key: 'SNPEFF_RANK' },
+					{ name: 'SnpEff cDNA position', key: 'SNPEFF_CDNA_POS' },
+					{ name: 'SnpEff CDS position', key: 'SNPEFF_CDS_POS' },
+					{ name: 'SnpEff AA position', key: 'SNPEFF_AA_POS' },
+					{ name: 'SnpEff distance', key: 'SNPEFF_DISTANCE' },
+					{ name: 'SnpEff errors/warnings', key: 'SNPEFF_ERROR' },
+					{ name: 'SnpEff LOF', key: 'SNPEFF_LOF' },
+					{ name: 'SnpEff NMD', key: 'SNPEFF_NMD' }
 				]
 			}
 		}
