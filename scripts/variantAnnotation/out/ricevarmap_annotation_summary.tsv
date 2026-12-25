@@ -81,3 +81,8 @@ annovar	ANNOVAR_EXONIC_FUNC	stopgain	9	split by | where multi-valued
 annovar	ANNOVAR_EXONIC_FUNC	nonframeshift deletion	5	split by | where multi-valued
 annovar	ANNOVAR_EXONIC_FUNC	frameshift deletion	2	split by | where multi-valued
 annovar	ANNOVAR_EXONIC_FUNC	startloss	1	split by | where multi-valued
+eqtl	variants_with_eqtl	3,501 variants	3501	RiceVarMap variants with native cis-eQTL effect
+eqtl	eqtl_pairs	28,147 SNP-gene pairs	28147	All native effect pairs retained
+eqtl	eqtl_genes	118 eQTL genes	118	Distinct target genes in extracted pairs
+eqtl	EQTL_DIRECTION	negative	1546	effect direction of strongest pair
+eqtl	EQTL_DIRECTION	positive	1955	effect direction of strongest pair

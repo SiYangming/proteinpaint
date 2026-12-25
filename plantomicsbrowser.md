@@ -995,3 +995,17 @@ lab65 资源：128 CPU（Xeon Platinum 8352Y）、503GB 内存；当前 PATH 中
 - 将完整注释 BCF（60 个 INFO 字段）与扩展后的 `ricevarmap.OsIRGSP1058.ts`/`.js` 更新到部署源并重新部署到 Site `37qcb7zs5hi9n5tm2wg`。
 - Deployment `dep_6b2e5a7fa56c8ee0167b095e`，状态 `succeeded`，URL `https://37qcb7zs5hi9n5tm2wg.traesite.cn/`；服务端 ZIP `16,710,786` bytes（上限 `262,144,000`），静态资源 `28,125,707` bytes（上限 `1,073,741,824`），访问策略保持 `public`。
 - 线上验证：`/termdb/config` 返回 60 个 `infoFields`，包含 `VEP_ALL_CONSEQ`、`VEP_CDS_POSITION`、`VEP_CODONS`、`SNPEFF_TRANSCRIPT`、`SNPEFF_AA_POS`、`SNPEFF_LOF`、`ANNOVAR_AA_CHANGE` 等；`POST /termdb/mds3` 查询 `chr1:7000-9500` 返回 27 个点并带新增字段；`/healthcheck` 为 `ok`、`dsSummary.done=1`；无头浏览器验证 `SPL` 仍显示 `Protein length` 与 6 个 `p.xxx` 氨基酸标签，无页面错误。
+
+---
+
+## 26. eQTL effect 流程并入 variantAnnotation（2026-12-25）
+
+- **新增流程脚本**（仓库 `scripts/variantAnnotation/scripts/`，已同步本地 Obsidian `variantAnnotation/` 与 lab65 `bench_chr1/variantAnnotation/`）：
+  - `05_run_matrixeqtl.R`：统一 MatrixEQTL 驱动（modelLINEAR，支持 params.tsv / CLI，输出原生 `SNP / gene / beta / t-stat / p-value / FDR`，cis/trans 双输出）。
+  - `05_run_eqtl_effect.sh`：eQTL effect 计算包装脚本；输入基因型矩阵、表达矩阵、可选协变量、SNP/基因位置表；需 `RSCRIPT` 指向安装了 `MatrixEQTL` 的 R 环境。
+  - `05b_extract_eqtl_effects.py`：从 HZAU 333 原生 MatrixEQTL cis 结果（`/data1/users/siyangming/PlantOmicsBrowser/rice333/osa_hzau_eQTL_cis.txt.gz`，85M 行 / 1.4GB）按 RiceVarMap `vg*` ID 提取全部 cis-eQTL effect 行，保留原生列。
+  - `06_merge_eqtl_effects.py`：将 eQTL effect 表合并进 PlantOmicsBrowser BCF/VCF；最强 pair 输出 `EQTL_GENE`、`EQTL_BETA`、`EQTL_TSTAT`、`EQTL_PVALUE`、`EQTL_FDR`（如有）、`EQTL_DIRECTION`（positive/negative/zero，带图例分类），全部 pair 输出 `EQTL_PAIR_COUNT`、`EQTL_ALL_GENES`、`EQTL_ALL_BETAS`、`EQTL_ALL_TSTATS`、`EQTL_ALL_PVALUES`、`EQTL_ALL_FDRS`（按 p-value 排序、`|` 对齐）。
+  - `run_pipeline.sh` 新增 `eqtl` / `extract-eqtl` / `merge-eqtl`，`all` 在无重算配置时自动执行提取 + 合并；配置见 `config/eqtl_reference.tsv`。
+- **本次结果**：RiceVarMap 共有 3,501 个变异获得 HZAU 333 cis-eQTL effect（28,147 个 SNP-gene 对 / 118 个 eQTL 基因；positive 1,955、negative 1,546）；原生 effect 表保留在 `out/native/eqtl/ricevarmap_hzau333_eqtl_cis.tsv`，最终 BCF 含 72 个 INFO 字段（60 + 12 个 eQTL 字段）。解析检查：R 脚本 parse 通过，Shell `bash -n` 与 Python `py_compile` 通过。
+- **PlantOmicsBrowser 配置**：`ricevarmap.OsIRGSP1058.ts`/`.js` 新增 12 个 eQTL infoFields 与 `eqltdirection` legend 分类；本地服务重启后 `/termdb/config` 返回 72 字段，`/termdb/mds3` 查询 `chr1:1000-2000` 的 `chr1:1202 T>C` 返回 `EQTL_GENE=LOC_Os01g01312`、`EQTL_BETA=-0.0364738821196129`、`EQTL_TSTAT=-18.1101108180876`、`EQTL_PVALUE=1.08453932491395e-47`、`EQTL_DIRECTION=negative`、`EQTL_PAIR_COUNT=11`。
+- **线上部署**：Deployment `dep_6b2e61f40929749705eb7b81`，状态 `succeeded`，URL `https://37qcb7zs5hi9n5tm2wg.traesite.cn/`；服务端 ZIP `17,609,725` bytes（上限 `262,144,000`），静态资源 `28,125,707` bytes（上限 `1,073,741,824`），访问策略保持 `public`；线上 `/termdb/config` 返回 72 字段，`/termdb/mds3` 返回 eQTL 字段，`/healthcheck` 为 `ok`。

@@ -102,6 +102,12 @@ const annovarexonic = {
 	stoploss: { color: '#8e2a24', label: 'stoploss', textcolor: 'white', desc: 'SNV removing the stop codon.' }
 }
 
+const eqltdirection = {
+	positive: { color: '#2e7d32', label: 'Positive effect', textcolor: 'white', desc: 'The stronger allele increases target-gene expression (beta > 0).' },
+	negative: { color: '#c62828', label: 'Negative effect', textcolor: 'white', desc: 'The stronger allele decreases target-gene expression (beta < 0).' },
+	zero: { color: '#ccc', label: 'Zero effect', desc: 'Estimated eQTL effect size is zero.' }
+}
+
 export default {
 	isMds3: true,
 	dsinfo: [
@@ -109,7 +115,8 @@ export default {
 		{ k: 'Data type', v: 'SNV/Indel' },
 		{ k: 'Genome', v: 'Oryza sativa IRGSP-1.0' },
 		{ k: 'Panel', v: 'rice4k (4000 rice accessions), chr1-chr2 subset' },
-		{ k: 'Functional annotation', v: 'Ensembl VEP 116.3 (GFF3, IRGSP-1.0) + SnpEff 5.4c + ANNOVAR (chr1-chr2 refGene)' }
+		{ k: 'Functional annotation', v: 'Ensembl VEP 116.3 (GFF3, IRGSP-1.0) + SnpEff 5.4c + ANNOVAR (chr1-chr2 refGene)' },
+		{ k: 'eQTL effect', v: 'HZAU 333 native MatrixEQTL cis-eQTL beta / t-stat / p-value' }
 	],
 	genome: 'OsIRGSP1058',
 	queries: {
@@ -227,7 +234,19 @@ export default {
 					{ name: 'SnpEff distance', key: 'SNPEFF_DISTANCE' },
 					{ name: 'SnpEff errors/warnings', key: 'SNPEFF_ERROR' },
 					{ name: 'SnpEff LOF', key: 'SNPEFF_LOF' },
-					{ name: 'SnpEff NMD', key: 'SNPEFF_NMD' }
+					{ name: 'SnpEff NMD', key: 'SNPEFF_NMD' },
+					{ name: 'eQTL target gene', key: 'EQTL_GENE' },
+					{ name: 'eQTL effect beta', key: 'EQTL_BETA' },
+					{ name: 'eQTL t-statistic', key: 'EQTL_TSTAT' },
+					{ name: 'eQTL p-value', key: 'EQTL_PVALUE' },
+					{ name: 'eQTL FDR', key: 'EQTL_FDR' },
+					{ name: 'eQTL effect direction', key: 'EQTL_DIRECTION', categories: eqltdirection },
+					{ name: 'eQTL pair count', key: 'EQTL_PAIR_COUNT' },
+					{ name: 'eQTL all genes', key: 'EQTL_ALL_GENES' },
+					{ name: 'eQTL all betas', key: 'EQTL_ALL_BETAS' },
+					{ name: 'eQTL all t-statistics', key: 'EQTL_ALL_TSTATS' },
+					{ name: 'eQTL all p-values', key: 'EQTL_ALL_PVALUES' },
+					{ name: 'eQTL all FDRs', key: 'EQTL_ALL_FDRS' }
 				]
 			}
 		}

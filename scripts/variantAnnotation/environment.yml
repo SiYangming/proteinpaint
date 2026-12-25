@@ -9,3 +9,6 @@ dependencies:
   - ensembl-vep=116.3
   - snpeff=5.4.0c
   - perl=5.32.1
+  # Optional for eQTL compute mode (05_run_eqtl_effect.sh):
+  - r-base=4.4
+  - bioconductor-matrixeqtl

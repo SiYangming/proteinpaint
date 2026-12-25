@@ -9,6 +9,7 @@ variantAnnotation/
   README.md
   environment.yml
   config/reference_map.tsv
+  config/eqtl_reference.tsv
   scripts/
     00_check_env.sh
     01_run_vep_ricevarmap.sh
@@ -16,6 +17,10 @@ variantAnnotation/
     03_build_annovar_refgene_chr1_2.py
     03_run_annovar_ricevarmap.sh
     04_merge_annotation_fields.py
+    05_run_matrixeqtl.R        MatrixEQTL 统一驱动（计算 beta / t-stat / p-value / FDR）
+    05_run_eqtl_effect.sh      eQTL effect 计算包装脚本
+    05b_extract_eqtl_effects.py 从已有 MatrixEQTL 原生 cis 结果提取 RiceVarMap effect
+    06_merge_eqtl_effects.py   将 eQTL effect 合并进 PlantOmicsBrowser BCF
     run_pipeline.sh
   legacy/
   out/
@@ -23,13 +28,14 @@ variantAnnotation/
       vep/          VEP 原生 VCF + summary HTML + warnings
       snpeff/       SnpEff 原生 VCF（ANN / LOF / NMD）
       annovar/      ANNOVAR 原生 multianno.txt / multianno.vcf / exonic_variant_function / variant_function / avinput 等
+      eqtl/         RiceVarMap 变异对应的 HZAU 333 cis-eQTL effect 原生表（SNP/gene/beta/t-stat/p-value）
     plantomicsbrowser/
       ricevarmap.OsIRGSP1058.annotated.vcf
       ricevarmap.OsIRGSP1058.bcf.gz (+ .csi)
       ricevarmap.OsIRGSP1058.info_fields.tsv
     ricevarmap_annotation_summary.tsv
   work/
-    annotation_stats/annotation_stats.json, merge_stats.json
+    annotation_stats/annotation_stats.json, eqtl_extract_stats.json, merge_stats.json
     logs/
 ```
 
@@ -63,6 +69,10 @@ bash variantAnnotation/scripts/run_pipeline.sh vep
 bash variantAnnotation/scripts/run_pipeline.sh snpeff
 bash variantAnnotation/scripts/run_pipeline.sh annovar
 bash variantAnnotation/scripts/run_pipeline.sh convert
+bash variantAnnotation/scripts/run_pipeline.sh extract-eqtl   # 提取已有 MatrixEQTL 原生 effect
+bash variantAnnotation/scripts/run_pipeline.sh merge-eqtl     # 合并 eQTL effect 到 BCF
+# 可选：直接从基因型+表达矩阵重算 eQTL effect（需 R + MatrixEQTL）
+bash variantAnnotation/scripts/run_pipeline.sh eqtl
 ```
 
 `run_pipeline.sh all` 依次执行：环境检查 → VEP → SnpEff → ANNOVAR → 转换合并。
@@ -97,6 +107,20 @@ bash variantAnnotation/scripts/run_pipeline.sh convert
 - 输出：`output/plantomicsbrowser/ricevarmap.OsIRGSP1058.annotated.vcf`、`ricevarmap.OsIRGSP1058.bcf.gz` + `.csi`、`ricevarmap.OsIRGSP1058.info_fields.tsv`、`work/annotation_stats/annotation_stats.json`。
 
 预期：6,984 records / 8,219 ALT alleles；VEP CSQ 6,984/6,984；SnpEff 6,984/6,984；ANNOVAR 6,984/6,984，缺失 0。
+
+### 5) eQTL effect 计算与转换（`05_*` + `06_*`）
+
+eQTL effect 计算采用 MatrixEQTL `modelLINEAR`（`expression ~ genotype + covariates`），输出标准列 `SNP / gene / beta / t-stat / p-value`（若输入含 FDR 则保留 `FDR`）：
+
+- `05_run_matrixeqtl.R`：统一 MatrixEQTL 驱动（支持 `params.tsv` 与 `--SNP-file ...` 两种调用方式；自动 BLAS/线程调优、cis/trans 双输出）。参数示例见 `config/eqtl_reference.tsv`：
+  - HZAU 333：`/data1/users/siyangming/PlantOmicsBrowser/rice333/osa_hzau_snp_genotype.txt`（基因型）、`osa_hzau_GE.txt`（表达）、`osa_hzau_snp_location.txt`（SNP 位置）；基因位置可用 MSU7 `PBJ_2022_287_accession/apa_run/refer_genome/msu7.0/geneloc.txt`。
+- `05_run_eqtl_effect.sh`：计算模式包装脚本，需要 `RSCRIPT` 指向已安装 `MatrixEQTL` 的 R 环境，输出原生 `output/native/eqtl/ricevarmap_eqtl_eQTL_cis.txt` 与 `ricevarmap_eqtl_eQTL_trans.txt`（按参数阈值）。
+- `05b_extract_eqtl_effects.py`：从已有 HZAU 333 MatrixEQTL 原生 cis 结果（`/data1/users/siyangming/PlantOmicsBrowser/rice333/osa_hzau_eQTL_cis.txt.gz`，1.4GB / 85M 行）按 RiceVarMap 的 `vg*` ID 提取所有 cis-eQTL effect 行，保留原生列输出 `output/native/eqtl/ricevarmap_hzau333_eqtl_cis.tsv`。本次提取：3,501 个 RiceVarMap 变异、28,147 个 SNP-gene effect 对、118 个 eQTL 基因。
+- `06_merge_eqtl_effects.py`：将原生 eQTL effect 表合并进 `ricevarmap.OsIRGSP1058.bcf.gz`（追加 12 个 INFO 字段，同时更新 `annotated.vcf`、`info_fields.tsv` 与 `annotation_stats.json`）：
+  - 最强 pair（最小 p-value）：`EQTL_GENE`、`EQTL_BETA`、`EQTL_TSTAT`、`EQTL_PVALUE`、`EQTL_FDR`（如有）、`EQTL_DIRECTION`（positive/negative/zero，带 legend 分类）
+  - 全部 pair：`EQTL_PAIR_COUNT`、`EQTL_ALL_GENES`、`EQTL_ALL_BETAS`、`EQTL_ALL_TSTATS`、`EQTL_ALL_PVALUES`、`EQTL_ALL_FDRS`（如有）
+  - 多对效应按 p-value 升序以 `|` 对齐拼接，原生表保留所有 28,147 行的完整精度。
+  - 效应定义：`beta` 为每增加一个效应等位基因剂量时目标基因表达量的线性模型效应大小（回归斜率），`t-stat` 为斜率显著性统计量，`p-value` 为对应显著性。
 
 ## 已同步输出与验证
 
