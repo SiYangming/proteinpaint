@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## 1.0.0
+
+First independent PlantOmicsBrowser release (independent version numbering after fully forking from ProteinPaint upstream):
+
+Features:
+- PlantOmicsBrowser branding and rice `OsIRGSP1058` default genome.
+- RiceVarMap dataset with VEP 116.3, SnpEff 5.4c, ANNOVAR refGene and HZAU 333 cis-eQTL effect annotations (72 INFO fields with legend categories).
+- End-to-end variant annotation pipeline under `scripts/variantAnnotation/` retaining both native VEP/SnpEff/ANNOVAR/MatrixEQTL outputs and PlantOmicsBrowser BCF outputs.
+- Rice protein view with full gene models, colored protein-domain blocks and amino-acid change labels.
+- Deployment templates (`deploy/serverconfig.json`, `deploy/build.sh`, `deploy/run.sh`) and TraeSite deployment workflow.
+
 ## Unreleased
 
 Features:

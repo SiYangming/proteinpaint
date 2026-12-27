@@ -1012,12 +1012,15 @@ lab65 资源：128 CPU（Xeon Platinum 8352Y）、503GB 内存；当前 PATH 中
 
 ---
 
-## 27. PlantOmicsBrowser 发行版 Release（2026-12-25）
+## 27. PlantOmicsBrowser 独立版本编号与发行版 Release（2026-12-25）
 
-- 将默认分支 `plantomicsbrowser` 当前提交 `ce65033b8bf237289c6dc61e0fda789fe5bb591d` 打为发行版标签并发布 GitHub Release：
-  - Tag：`v2.235.0-plantomicsbrowser.1`
-  - Release 标题：`PlantOmicsBrowser v2.235.0-plantomicsbrowser.1`
-  - URL：https://github.com/SiYangming/proteinpaint/releases/tag/v2.235.0-plantomicsbrowser.1
+- 本项目已完全独立于原版上游开发，版本编号从上游 `2.x` 改为独立起始版本 **`1.0.0`**：
+  - 所有工作区包（root、server、client、front、shared/types、shared/utils、container/full、container/server、container/deps、augen、python、rust、R）版本统一为 `1.0.0`，内部 `@sjcrh/*` 依赖约束与 `package-lock.json` 同步为 `1.0.0`。
+  - `CHANGELOG.md` 新增 `## 1.0.0` 独立发行说明；`data-manifest.json` 的 `proteinpaint_version` 更新为 `1.0.0`。
+- 先前的过渡发行标签 `v2.235.0-plantomicsbrowser.1` 已撤回并删除，重新以独立版本发布：
+  - Tag：`v1.0.0`
+  - Release 标题：`PlantOmicsBrowser v1.0.0`
+  - URL：https://github.com/SiYangming/proteinpaint/releases/tag/v1.0.0
   - 状态：已发布正式 Release（非 draft / 非 prerelease），target branch `plantomicsbrowser`
   - 发布说明包含：PlantOmicsBrowser 品牌与水稻默认基因组、RiceVarMap 72 字段功能注释（VEP/SnpEff/ANNOVAR + eQTL effect）、完整 variantAnnotation 流程、水稻蛋白视图与部署模板。
-- 使用 fork 仓库 `SiYangming/proteinpaint` 直接创建 tag/release，未触发上游 `stjude/proteinpaint` 的 npm/Docker 发布工作流；默认分支源码 ZIP/TAR 由 GitHub Release 自动生成。本地 `plantomicsbrowser` 与 `master` 分支指针已同步到 `ce65033b8`。
+- 使用 fork 仓库 `SiYangming/proteinpaint` 直接创建 tag/release，未触发上游 `stjude/proteinpaint` 的 npm/Docker 发布工作流；默认分支源码 ZIP/TAR 由 GitHub Release 自动生成。

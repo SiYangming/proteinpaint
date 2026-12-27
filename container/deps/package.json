@@ -1,6 +1,6 @@
 {
   "name": "@sjcrh/proteinpaint-server",
-  "version": "2.233.0",
+  "version": "1.0.0",
   "type": "module",
   "description": "a genomics visualization tool for exploring a cohort's genotype and phenotype data",
   "main": "src/app.js",
@@ -55,12 +55,12 @@
     "typescript": "^5.6.3"
   },
   "dependencies": {
-    "@sjcrh/augen": "2.204.0",
-    "@sjcrh/proteinpaint-python": "2.204.0",
-    "@sjcrh/proteinpaint-r": "2.204.0",
-    "@sjcrh/proteinpaint-rust": "2.206.0",
-    "@sjcrh/proteinpaint-shared": "2.206.0",
-    "@sjcrh/proteinpaint-types": "2.206.0",
+    "@sjcrh/augen": "1.0.0",
+    "@sjcrh/proteinpaint-python": "1.0.0",
+    "@sjcrh/proteinpaint-r": "1.0.0",
+    "@sjcrh/proteinpaint-rust": "1.0.0",
+    "@sjcrh/proteinpaint-shared": "1.0.0",
+    "@sjcrh/proteinpaint-types": "1.0.0",
     "@types/express": "^5.0.0",
     "@types/express-session": "^1.18.1",
     "better-sqlite3": "^12.4.1",
@@ -118,7 +118,7 @@
     ]
   },
   "containerDeps": {
-    "server": "2.233.0",
-    "front": "2.233.0"
+    "server": "1.0.0",
+    "front": "1.0.0"
   }
 }
