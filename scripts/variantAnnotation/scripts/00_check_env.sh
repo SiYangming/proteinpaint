@@ -21,3 +21,21 @@ if [ -z "$BCFTOOLS" ]; then
 fi
 test -x "$BCFTOOLS" || { echo "MISSING bcftools; set BCFTOOLS" >&2; exit 1; }
 echo "variantAnnotation environment OK (bcftools=$BCFTOOLS)"
+
+# Optional eQTL compute check (informational; extraction fallback still works).
+EQTL_R_LIB="${EQTL_R_LIB:-$BASE/work/Rlib}"
+RSCRIPT="${RSCRIPT:-$(command -v Rscript || true)}"
+if [ -z "$RSCRIPT" ]; then
+  for candidate in \
+    /data1/users/siyangming/miniforge3/envs/R/bin/Rscript \
+    /data1/users/siyangming/miniforge3/envs/R_data/bin/Rscript \
+    /opt/homebrew/bin/Rscript; do
+    if [ -x "$candidate" ]; then RSCRIPT="$candidate"; break; fi
+  done
+fi
+if [ -n "$RSCRIPT" ] && R_LIBS_USER="$EQTL_R_LIB" "$RSCRIPT" -e \
+  'quit(status=if (requireNamespace("MatrixEQTL", quietly=TRUE)) 0 else 1)' >/dev/null 2>&1; then
+  echo "eQTL compute ready (Rscript=$RSCRIPT, MatrixEQTL in $EQTL_R_LIB)"
+else
+  echo "eQTL compute not ready: Rscript/MatrixEQTL missing; use extract-eqtl fallback or install MatrixEQTL into $EQTL_R_LIB"
+fi
