@@ -1024,3 +1024,4 @@ lab65 资源：128 CPU（Xeon Platinum 8352Y）、503GB 内存；当前 PATH 中
   - 状态：已发布正式 Release（非 draft / 非 prerelease），target branch `plantomicsbrowser`
   - 发布说明包含：PlantOmicsBrowser 品牌与水稻默认基因组、RiceVarMap 72 字段功能注释（VEP/SnpEff/ANNOVAR + eQTL effect）、完整 variantAnnotation 流程、水稻蛋白视图与部署模板。
 - 使用 fork 仓库 `SiYangming/proteinpaint` 直接创建 tag/release，未触发上游 `stjude/proteinpaint` 的 npm/Docker 发布工作流；默认分支源码 ZIP/TAR 由 GitHub Release 自动生成。
+- **线上 v1.0.0 部署**：`deploy/run.sh` 增加 `.csi` 索引时间戳 touch（避免 BCF 索引早于数据文件导致 `index file is older than the data file`）；Deployment `dep_6b30d9c8797613267d8bdaa0`，状态 `succeeded`；线上 `/healthcheck` 返回 `status=ok`、`pkgver=1.0.0-19700101.08:00`（基础版本 `1.0.0`，本地/线上无上游构建时间戳时使用占位后缀）、`dsSummary.done=1`；`/termdb/config` 返回 72 字段且 eQTL 字段存在；服务端 ZIP `17,609,661` bytes，静态资源 `28,125,707` bytes，访问策略保持 `public`。
