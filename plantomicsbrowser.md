@@ -1009,3 +1009,15 @@ lab65 资源：128 CPU（Xeon Platinum 8352Y）、503GB 内存；当前 PATH 中
 - **本次结果**：RiceVarMap 共有 3,501 个变异获得 HZAU 333 cis-eQTL effect（28,147 个 SNP-gene 对 / 118 个 eQTL 基因；positive 1,955、negative 1,546）；原生 effect 表保留在 `out/native/eqtl/ricevarmap_hzau333_eqtl_cis.tsv`，最终 BCF 含 72 个 INFO 字段（60 + 12 个 eQTL 字段）。解析检查：R 脚本 parse 通过，Shell `bash -n` 与 Python `py_compile` 通过。
 - **PlantOmicsBrowser 配置**：`ricevarmap.OsIRGSP1058.ts`/`.js` 新增 12 个 eQTL infoFields 与 `eqltdirection` legend 分类；本地服务重启后 `/termdb/config` 返回 72 字段，`/termdb/mds3` 查询 `chr1:1000-2000` 的 `chr1:1202 T>C` 返回 `EQTL_GENE=LOC_Os01g01312`、`EQTL_BETA=-0.0364738821196129`、`EQTL_TSTAT=-18.1101108180876`、`EQTL_PVALUE=1.08453932491395e-47`、`EQTL_DIRECTION=negative`、`EQTL_PAIR_COUNT=11`。
 - **线上部署**：Deployment `dep_6b2e61f40929749705eb7b81`，状态 `succeeded`，URL `https://37qcb7zs5hi9n5tm2wg.traesite.cn/`；服务端 ZIP `17,609,725` bytes（上限 `262,144,000`），静态资源 `28,125,707` bytes（上限 `1,073,741,824`），访问策略保持 `public`；线上 `/termdb/config` 返回 72 字段，`/termdb/mds3` 返回 eQTL 字段，`/healthcheck` 为 `ok`。
+
+---
+
+## 27. PlantOmicsBrowser 发行版 Release（2026-12-25）
+
+- 将默认分支 `plantomicsbrowser` 当前提交 `ce65033b8bf237289c6dc61e0fda789fe5bb591d` 打为发行版标签并发布 GitHub Release：
+  - Tag：`v2.235.0-plantomicsbrowser.1`
+  - Release 标题：`PlantOmicsBrowser v2.235.0-plantomicsbrowser.1`
+  - URL：https://github.com/SiYangming/proteinpaint/releases/tag/v2.235.0-plantomicsbrowser.1
+  - 状态：已发布正式 Release（非 draft / 非 prerelease），target branch `plantomicsbrowser`
+  - 发布说明包含：PlantOmicsBrowser 品牌与水稻默认基因组、RiceVarMap 72 字段功能注释（VEP/SnpEff/ANNOVAR + eQTL effect）、完整 variantAnnotation 流程、水稻蛋白视图与部署模板。
+- 使用 fork 仓库 `SiYangming/proteinpaint` 直接创建 tag/release，未触发上游 `stjude/proteinpaint` 的 npm/Docker 发布工作流；默认分支源码 ZIP/TAR 由 GitHub Release 自动生成。本地 `plantomicsbrowser` 与 `master` 分支指针已同步到 `ce65033b8`。
